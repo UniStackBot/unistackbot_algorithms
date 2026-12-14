@@ -4,8 +4,8 @@
   <name>unistackbot_algorithm</name>
   <version>0.1.0</version>
   <description>纯算法库（2026-09-17 自 unistackbot_controller 拆出）：形态盲运动学解算（URDF→FK/雅可比）+ 数值 IK + 种子库工具链。零控制器生态依赖，可独立复用。</description>
-  <maintainer email="todo@todo.todo">UniStackBot</maintainer>
-  <license>TODO: Declaration of license</license>
+  <maintainer email="maintainers@unistackbot.org">UniStackBot Maintainers</maintainer>
+  <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

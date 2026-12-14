@@ -5,7 +5,7 @@
 本仓库是**完全可选的按需扩展仓**：
 - 内部**仅依赖 [unistackbot_common](https://github.com/UniStackBot/unistackbot_common)**（零依赖主框架 `UniStackBot`、零依赖 `unistackbot_interfaces` 与硬件层）；
 - 主框架 `UniStackBot` 的核心运行、内置适配器（`joint_position_adapter` / `external_algorithm_adapter`）与 10/10 端到端验收**不强依赖本仓**；
-- 当本仓存在于工作区中时，`unistackbot_controller` 会自动检测并顺带编译只读末端正运动学广播器 `ee_state_broadcaster`（及调试工具 `fk_tool`）。
+- 当本仓存在于工作区中时，`unistackbot_controller` 会自动检测并顺带编译只读末端正运动学广播器 `ee_state_broadcaster`（开启 `BUILD_DEBUG_TOOLS` 后另编译 `fk_tool`）。
 
 ```mermaid
 flowchart LR
@@ -39,7 +39,7 @@ flowchart LR
 
 ### 2. 独立构建与离线求解器测试
 
-将 `unistackbot_common` 与本仓放入工作区 `src/` 下，在工作区根目录执行：
+算法构建只需将 `unistackbot_common` 与本仓放入工作区 `src/`。下方 Piper 测试另需 [模型仓](https://github.com/UniStackBot/unistackbot_robots) 和 `ros-humble-xacro`。从工作区根目录开始执行。
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -50,8 +50,11 @@ source install/setup.bash
 cd src/unistackbot_algorithms
 bash unistackbot_algorithm_solvers/analytic_stationlite/test/run_stationlite_ik_test.sh
 
-# 运行 Piper 腕部几何指纹离线测试
-bash unistackbot_algorithm_solvers/analytic_piper/test/run_wrist_check_test.sh
+# 可选，使用模型仓运行 Piper 腕部几何指纹离线测试
+cd ../..
+colcon build --packages-select unistackbot_description
+source install/setup.bash
+bash src/unistackbot_algorithms/unistackbot_algorithm_solvers/analytic_piper/test/run_wrist_check_test.sh
 ```
 
 > 提示：
