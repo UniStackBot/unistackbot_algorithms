@@ -24,7 +24,7 @@
 cd UniStackBot_ws && colcon build --symlink-install --packages-up-to unistackbot_algorithm_solvers
 ```
 
-选型账（详见各机型 `ik_decision_card.md` 与 CLAUDE.md）：`analytic_*` = 闭式正解；`trac_ik` = 数值默认
+求解器选型：`analytic_*` = 闭式正解；`trac_ik` = 数值默认
 （Distance 档保流式连续性）。per-robot yaml 显式声明、无默认值（fail-fast 纪律）。
 **出清记录（2026-11-02 产品化）**：`dls_ik`（零机型引用 + oracle 已随机型出清）、`single_arm_dls`（教学示例）、
 `diff`（A3 示范件）——三件住 dev/main 基座仓；本包每件都有本分支活消费者。

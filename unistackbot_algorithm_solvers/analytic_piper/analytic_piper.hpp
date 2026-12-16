@@ -27,7 +27,7 @@ struct WristFingerprint
 
 /*
  * analytic_piper —— piper 球腕 6 轴闭式解析解 (IKFast 生成, Apache-2.0)。
- * 决策卡: unistackbot_description/arms/piper/ik_decision_card.md。
+ * 球腕几何校验见 test/run_wrist_check_test.sh。
  *
  * 构成: ikfast.h + piper_ikfast.cpp (生成产物, 本目录) + 本适配层。
  * 适配层职责 (IKFast 裸函数 → IkSolver 契约):

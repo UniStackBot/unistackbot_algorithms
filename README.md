@@ -1,5 +1,7 @@
 # unistackbot_algorithms
 
+[UniStackBot](https://github.com/UniStackBot/UniStackBot) 以机器人模型和统一控制契约为基础，以纯 C++ 实时控制为核心。本仓负责可选运动学库和参考求解器。详见 [v0.0.1 变更记录](CHANGELOG.md)。
+
 **UniStackBot 生态的官方通用运动学库与参考求解器仓库**：集中提供与控制框架主仓解耦的运动学正逆解（FK / 数值 IK / TRAC-IK / IKFast 解析解）、移动底盘运动学（含多舵轮解算）与双臂全身阻尼最小二乘（DLS）参考实现。
 
 本仓库是**完全可选的按需扩展仓**：
@@ -96,7 +98,7 @@ unistackbot_algorithms/
 | 仓库 | 定位 |
 |---|---|
 | [unistackbot_common](https://github.com/UniStackBot/unistackbot_common) | 零 ROS 实时基础组件与 ABI v5 控制算法契约 |
-| [unistackbot_interfaces](https://github.com/UniStackBot/unistackbot_interfaces) | ROS 2 消息、服务与动作定义 |
+| [unistackbot_interfaces](https://github.com/UniStackBot/unistackbot_interfaces) | ROS 2 消息与服务定义 |
 | [unistackbot_hardware](https://github.com/UniStackBot/unistackbot_hardware) | 零 ROS 硬件总线、电机协议与安全状态机 |
 | [unistackbot_robots](https://github.com/UniStackBot/unistackbot_robots) | 开源多形态机器人 URDF / MuJoCo 模型资产 |
 | [UniStackBot](https://github.com/UniStackBot/UniStackBot) | 控制框架主仓（UnifiedController、仿真、统一启动与全栈验收） |
