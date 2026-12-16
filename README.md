@@ -25,7 +25,7 @@ flowchart LR
 | 目录 / 包名 | 职责 | 核心模块 |
 |---|---|---|
 | [unistackbot_algorithm/](unistackbot_algorithm/README.md) | 通用运动学接口与基础数学库 | `urdf_fk/`（基于 URDF/KDL 的正运动学与雅可比）、`ik_solver/`（抽象求解器接口与冗余偏好）、`ik_result/`（统一求解返回码与健康评级）、`base_kinematics/`（移动底盘接口）、`chassis/`（底盘求解接口）、`whole_body/`（全身求解接口） |
-| [unistackbot_algorithm_solvers/](unistackbot_algorithm_solvers/README.md) | 求解器插件与具体数值/解析实现 | `trac_ik_solver/`（内嵌 TRAC-IK + NLopt 数值逆解）、`analytic_piper/`（Piper 6 轴球腕 IKFast 解析解）、`analytic_stationlite/`（StationLite 解析 IK）、`base_kinematics/`（通用与 N-舵轮运动学解算）、`whole_body/dualarm_dls.hpp`（双臂 DLS 全身求解参考）、`ik_plugins/`（pluginlib 求解器插件导出） |
+| [unistackbot_algorithm_solvers/](unistackbot_algorithm_solvers/README.md) | 求解器插件与具体数值/解析实现 | `trac_ik_solver/`（内嵌 TRAC-IK + NLopt 数值逆解）、`analytic_piper/`（Piper 6 轴球腕 IKFast 解析解）、`base_kinematics/`（通用与 N-舵轮运动学解算）、`whole_body/dualarm_dls.hpp`（双臂 DLS 全身求解参考）、`ik_plugins/`（pluginlib 求解器插件导出） |
 
 ---
 
@@ -46,12 +46,6 @@ source /opt/ros/humble/setup.bash
 colcon build --packages-up-to unistackbot_algorithm_solvers
 source install/setup.bash
 
-# 运行 StationLite 解析 IK 离线测试（使用随仓夹具，无需启动机器人）
-cd src/unistackbot_algorithms
-bash unistackbot_algorithm_solvers/analytic_stationlite/test/run_stationlite_ik_test.sh
-
-# 可选，使用模型仓运行 Piper 腕部几何指纹离线测试
-cd ../..
 colcon build --packages-select unistackbot_description
 source install/setup.bash
 bash src/unistackbot_algorithms/unistackbot_algorithm_solvers/analytic_piper/test/run_wrist_check_test.sh
@@ -90,7 +84,6 @@ unistackbot_algorithms/
     ├── trac_ik_solver/              # vendored TRAC-IK
     ├── analytic_common/
     ├── analytic_piper/              # Piper IKFast 解析解
-    ├── analytic_stationlite/        # StationLite IKFast 解析解
     ├── base_kinematics/             # N-steer 舵轮与底盘运动学
     ├── whole_body/                  # DualArm DLS
     └── ik_plugins/

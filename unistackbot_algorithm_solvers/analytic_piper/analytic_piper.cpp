@@ -26,8 +26,7 @@ namespace
 constexpr double kWristTolM = 0.001;
 
 // IKFast 生成函数 (piper_ikfast.cpp 定义, extern "C"; pi_ 前缀 + IKFAST_NAMESPACE
-// =piper_ikfast 隔离 —— 2026-10-26 审核修 F5: 双生成物同库, C API 必须族前缀隔离
-// (stationlite sl_ 同款); 生成 TU 以 -DIKFAST_NAMESPACE=piper_ikfast 编译)
+// =piper_ikfast 隔离生成代码。
 namespace piper_ikfast
 {
 extern "C" bool pi_ComputeIk(
@@ -149,8 +148,7 @@ int AnalyticPiper::solveAll(
 	{
 		// 异常边界 (2026-10-26 审核修 F3): vendored IKFast 的 IKFAST_ASSERT 定义为
 		// throw —— 边界/近奇异目标的 asin/acos 断言异常在此翻译为 0 解 (数值退化≈
-		// 无解), 不允许穿透 IkSolver 缝进入 CM 回调 (风格规则 27 同款边界纪律;
-		// stationlite 同款, 此前 piper 同病潜伏未在默认链)
+		// 无解), 不允许穿透 IkSolver 缝进入 CM 回调 (风格规则 27 同款边界纪律)
 		if (!piper_ikfast::pi_ComputeIk(eetrans, eerot, nullptr, sols))
 		{
 			return 0;
@@ -168,9 +166,8 @@ int AnalyticPiper::solveAll(
 	for (int i = 0; i < n; ++i)
 	{
 		// GetNumFreeParameters()=0 (6 关节 Transform6D) → pfree 恒 nullptr。
-		// 周期折叠 + 去重 (2026-10-26 审核修 F10 补齐, 与 stationlite 对齐):
+		// 周期折叠 + 去重 (2026-10-26 审核修 F10 补齐):
 		// IKFast 枚举任意 q+2πk 表示, 折叠可回限位内的解此前被误拒
-		// (同一位姿 piper LIMIT_CONFLICT / stationlite OK 的行为分歧根因)
 		sols.GetSolution(i).GetSolution(buf.data(), nullptr);
 		std::vector<double> q(buf.begin(), buf.end());
 		if (!wrapToLimits(q, lo, hi))   // 非有限解弃 (isfinite 守卫)
@@ -212,7 +209,7 @@ IkResult AnalyticPiper::solve(
 		return fail(IkResult::UNSUPPORTED);
 	}
 
-	// 全解枚举 + 限位过滤 + 距 seed 最近 (公共件, stationlite 同款;
+	// 全解枚举 + 限位过滤 + 距 seed 最近 (公共件;
 	// 跳变阈值精化按 playbook §3-§4 方法另行标定)
 	std::vector<std::vector<double>> all;
 	const int n = solveAll(target, all);

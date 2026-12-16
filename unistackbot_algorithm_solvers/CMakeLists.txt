@@ -23,13 +23,10 @@ find_package(pluginlib REQUIRED)
 set(IK_SOURCES
 	analytic_piper/analytic_piper.cpp
 	analytic_piper/piper_ikfast.cpp
-	analytic_stationlite/analytic_stationlite.cpp
-	analytic_stationlite/analytic_stationlite_ikfast.cpp
 )
-set_source_files_properties(analytic_piper/piper_ikfast.cpp analytic_stationlite/analytic_stationlite_ikfast.cpp PROPERTIES
+set_source_files_properties(analytic_piper/piper_ikfast.cpp PROPERTIES
 	COMPILE_OPTIONS "-Wno-ignored-qualifiers;-Wno-pedantic;-Wno-unused-parameter;-DIKFAST_CLIBRARY;-DIKFAST_NO_MAIN")
 set_source_files_properties(analytic_piper/piper_ikfast.cpp PROPERTIES COMPILE_DEFINITIONS "IKFAST_NAMESPACE=piper_ikfast")
-set_source_files_properties(analytic_stationlite/analytic_stationlite_ikfast.cpp PROPERTIES COMPILE_DEFINITIONS "IKFAST_NAMESPACE=stationlite_ikfast")
 
 option(UNISTACKBOT_BUILD_TRAC_IK "TRAC-IK (rclcpp+nlopt)" ON)
 
@@ -120,6 +117,6 @@ if(UNISTACKBOT_BUILD_TRAC_IK)
 endif()
 install(FILES ik_plugins/whole_body_plugins.xml DESTINATION share/${PROJECT_NAME}/ik_plugins)
 
-install(DIRECTORY whole_body analytic_piper analytic_stationlite analytic_common DESTINATION include FILES_MATCHING PATTERN "*.hpp")
+install(DIRECTORY whole_body analytic_piper analytic_common DESTINATION include FILES_MATCHING PATTERN "*.hpp")
 
 ament_package()

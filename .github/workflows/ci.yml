@@ -46,5 +46,4 @@ jobs:
           colcon build --packages-up-to unistackbot_algorithm_solvers unistackbot_description
           source install/setup.bash
           cd src/unistackbot_algorithms/unistackbot_algorithm_solvers
-          bash analytic_stationlite/test/run_stationlite_ik_test.sh
           bash analytic_piper/test/run_wrist_check_test.sh

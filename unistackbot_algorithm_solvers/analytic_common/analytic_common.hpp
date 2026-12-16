@@ -11,8 +11,7 @@ namespace analytic_detail
 
 /*
  * 闭式解析解 (IKFast 系) 适配层公共件 —— 2026-10-26 审核修 F10 抽取:
- * analytic_piper / analytic_stationlite 两个消费者已现, 此前逐字复制且已漂移
- * (piper 缺周期折叠 → 同一位姿 piper 误拒 LIMIT_CONFLICT 而 stationlite 收)。
+ * 公共周期折叠与关节限位检查。
  * 仅适配层内部使用, 非 IkSolver 接口面。
  */
 

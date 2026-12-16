@@ -9,9 +9,9 @@ ALGO_PKG="$(dirname "$(dirname "$PKG_ROOT")")/unistackbot_algorithm"  # SDK 兄�
 REPO_ROOT="$(dirname "$ALGO_PKG")"             # 仓库根
 SOLVERS_PKG="$(dirname "$PKG_ROOT")"        # solvers 包根 (oracle 住 dls_ik/test)
 
-URDF="/tmp/verify_${ROBOT}.urdf"
-ORACLE="$SOLVERS_PKG/dls_ik/test/ik_oracle_${ROBOT}.txt"
-[ -f "$URDF" ] || { echo "缺 $URDF (先跑 bash test/verify_robot.sh $ROBOT 生成)"; exit 1; }
+URDF="${IK_URDF:-/tmp/verify_${ROBOT}.urdf}"
+ORACLE="${IK_ORACLE:-$SOLVERS_PKG/dls_ik/test/ik_oracle_${ROBOT}.txt}"
+[ -f "$URDF" ] || { echo "缺 $URDF (可用 IK_URDF 指定展开文件)"; exit 1; }
 [ -f "$ORACLE" ] || { echo "缺 $ORACLE"; exit 1; }
 
 echo "== 编译 =="
@@ -58,7 +58,6 @@ case "$ROBOT" in
 	piper) TIP=link6; BASE=base_link ;;
 	r1_7a) TIP=Link7; BASE=base_link ;;
 	xarm7) TIP=link7; BASE=link_base ;;
-	stationlite) TIP=left_linkgripper; BASE=left_armbase ;;
 	*) echo "未知机型 $ROBOT"; exit 1 ;;
 esac
 /tmp/test_trac_ik "$URDF" "$ORACLE" "$TIP" "$BASE"

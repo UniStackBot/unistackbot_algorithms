@@ -7,9 +7,8 @@
 | 目录 | 内容 | 注册插件名 | 测试 |
 |---|---|---|---|
 | `ik_plugins/` | pluginlib 注册面（IK + WB + trac_ik 可选块） | — | — |
-| `analytic_common/` | IKFast 系适配层公共件 | — | （随两机型测试覆盖） |
+| `analytic_common/` | IKFast 系适配层公共件 | — | （随 Piper 测试覆盖） |
 | `analytic_piper/` | piper 球腕 6 轴闭式解（IKFast 生成 + 结构指纹选拒） | `analytic_piper` | `test/run_wrist_check_test.sh` |
-| `analytic_stationlite/` | stationlite 平行轴闭式解（IKFast + 指纹选拒 + 周期折叠） | `analytic_stationlite` | `test/run_stationlite_ik_test.sh` |
 | `trac_ik_solver/` | TRAC-IK 适配层（vendored，**回调线程专用**——契约 4b：内部起线程+分配，禁入 RT 环） | `trac_ik` | `test/run_trac_ik_test.sh [robot]` |
 | `whole_body/` | 通用双臂 DLS 实现（dualarm_dls） |
 | `base_kinematics/` | 底盘运动学（n_steer；diff 已出清 2026-11-02——A3 示范件零真实消费者，住 dev/main。） | — | `test_base_kinematics.cpp`（g++ 直编） |
@@ -35,15 +34,14 @@ cd UniStackBot_ws && colcon build --symlink-install --packages-up-to unistackbot
 | 脚本 | 前置 | 期望 |
 |---|---|---|
 | `analytic_piper/test/run_wrist_check_test.sh` | 工作区已 source | 指纹正反例 + FK-IK 回代黄金，全部通过 |
-| `analytic_stationlite/test/run_stationlite_ik_test.sh` | 工作区已 source | 2026 cases 全过 |
-| `trac_ik_solver/test/run_trac_ik_test.sh [robot]` | `/tmp/verify_<robot>.urdf`（verify_robot.sh 展开） | AB 分层账全 PASS |
+| `trac_ik_solver/test/run_trac_ik_test.sh [robot]` | `/tmp/verify_<robot>.urdf` 及对应的 `IK_ORACLE` 位姿基准文件 | AB 分层账全 PASS |
 
 
 ## IKFast 再生成管线（analytic_*/gen/）
 
 `gen/generate_in_container.sh`（podman + OpenRAVE）吃 `*_canonical.urdf/dae` 产 IKFast 生成物——
 **输出不进 git**（`gen/.gitignore` 挡 `generated/`），正本经手工适配后入库为 `*_ikfast.cpp`。
-规范化工序与坑见 `analytic_piper/gen/README.md`；stationlite 为后立范式（gen 目录零输出物）。
+规范化工序与坑见 `analytic_piper/gen/README.md`。
 
 ## vendor 许可证账
 

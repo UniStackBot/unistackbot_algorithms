@@ -11,7 +11,7 @@
 #   strict=零位手算真值断言 (仅 xarm7 有真值)
 set -euo pipefail
 ROBOT="${1:?用法: run_urdf_fk_test.sh <robot> <tip> <base> [strict]}"
-TIP="${2:?用法: run_urdf_fk_test.sh <robot> <tip> <base> [strict]} (机型拓扑无默认值)"
+TIP="${2:?用法: run_urdf_fk_test.sh <robot> <tip> <base> [strict] (机型拓扑无默认值)}"
 BASE="${3:?缺 base 参数 (例 piper: base_link, xarm7: link_base)}"
 STRICT="${4:-}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
