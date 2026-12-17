@@ -18,17 +18,24 @@ xacro "$DESC_SHARE/arms/piper/urdf/piper.urdf.xacro" \
 	use_gripper:=false use_ros2_control:=false use_world:=false > "$WORK/piper_arm.urdf"
 echo "piper 裸臂已展开: $WORK/piper_arm.urdf"
 
+ROS_LIB_FLAGS=(-L/opt/ros/humble/lib -Wl,-rpath,/opt/ros/humble/lib)
+for d in /opt/ros/humble/lib/*-linux-gnu; do
+	if [ -d "$d" ]; then
+		ROS_LIB_FLAGS+=(-L"$d" -Wl,-rpath,"$d")
+	fi
+done
+
 # 两步编译 (2026-10-26 审核修 C4): 生成物 TU 带 pi_ 系出货 define, 适配层/测试不带
 g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic \
 	-Wno-ignored-qualifiers -Wno-pedantic -Wno-unused-parameter -Wconversion \
 	-DIKFAST_CLIBRARY -DIKFAST_NO_MAIN -DIKFAST_NAMESPACE=piper_ikfast \
-	-I"$PKG" -I/usr/include/eigen3 -I/opt/ros/humble/include/urdfdom -I/opt/ros/humble/include/urdfdom_model \
+	-I"$PKG" -I/usr/include/eigen3 -I/opt/ros/humble/include/urdfdom -I/opt/ros/humble/include/urdfdom_headers \
 	-c "$PKG/analytic_piper/piper_ikfast.cpp" -o "$WORK/ikfast.o"
 g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Wconversion \
 	-I"$PKG" -I"$SDK" -I"${RC_CONTRACT_INCLUDE:-${UNISTACKBOT_COMMON_DIR:-$SDK/../../unistackbot_common}/unistackbot_contract/include}" -I/usr/include/eigen3 \
 	-I/opt/ros/humble/include/kdl_parser -I/opt/ros/humble/include/orocos_kdl \
-	-I/opt/ros/humble/include/urdfdom -I/opt/ros/humble/include/urdfdom_model \
+	-I/opt/ros/humble/include/urdfdom -I/opt/ros/humble/include/urdfdom_headers \
 	"$DIR/test_wrist_fingerprint.cpp" "$PKG/analytic_piper/analytic_piper.cpp" \
 	"$SDK/urdf_fk/urdf_fk.cpp" "$WORK/ikfast.o" -o "$WORK/test_wrist" \
-	-lurdfdom_model -lorocos-kdl -lkdl_parser -L/opt/ros/humble/lib
+	"${ROS_LIB_FLAGS[@]}" -lurdfdom_model -lorocos-kdl -lkdl_parser
 "$WORK/test_wrist" "$WORK/piper_arm.urdf" base_link link6
