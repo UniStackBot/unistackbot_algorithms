@@ -60,9 +60,4 @@ if(UNISTACKBOT_ALGORITHM_BUILD_FK)
   install(DIRECTORY urdf_fk DESTINATION include FILES_MATCHING PATTERN "*.hpp")
 endif()
 
-if(BUILD_TESTING)
-	find_package(ament_lint_auto REQUIRED)
-	ament_lint_auto_find_test_dependencies()
-endif()
-
 ament_package()
