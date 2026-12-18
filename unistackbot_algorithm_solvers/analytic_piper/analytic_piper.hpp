@@ -1,11 +1,11 @@
 #ifndef UNISTACKBOT_ALGORITHM__ANALYTIC_PIPER_HPP_
 #define UNISTACKBOT_ALGORITHM__ANALYTIC_PIPER_HPP_
 
+#include "ik_solver/ik_solver.hpp"
+#include "urdf_fk/urdf_fk.hpp"
+
 #include <string>
 #include <vector>
-
-#include "urdf_fk/urdf_fk.hpp"
-#include "ik_solver/ik_solver.hpp"
 
 namespace unistackbot_algorithm
 {
@@ -19,7 +19,7 @@ namespace unistackbot_algorithm
 struct WristFingerprint
 {
 	bool spherical{false};
-	double max_axis_dist_m{-1.0};   // 三轴到共点的最大垂距 (通过 = ≤ 容差)
+	double max_axis_dist_m{-1.0}; // 三轴到共点的最大垂距 (通过 = ≤ 容差)
 	std::string message;
 };
 
@@ -51,17 +51,18 @@ public:
 		DlsIkStats * stats = nullptr,
 		SolveMode mode = SolveMode::STREAMING) const override;
 
-	[[nodiscard]] bool ready() const override {return ready_;}
+	[[nodiscard]] bool ready() const override
+	{
+		return ready_;
+	}
 
 	// 非接口扩展 (测试/分支枚举验证用): 全部限位内解。不复用 out_q 通道。
-	[[nodiscard]] int solveAll(
-		const CartesianPose & target,
-		std::vector<std::vector<double>> & solutions) const;
+	[[nodiscard]] int solveAll(const CartesianPose & target, std::vector<std::vector<double>> & solutions) const;
 
 private:
 	const UrdfFk * fk_{nullptr};
 	bool ready_{false};
 };
 
-}  // namespace unistackbot_algorithm
-#endif  // UNISTACKBOT_ALGORITHM__ANALYTIC_PIPER_HPP_
+} // namespace unistackbot_algorithm
+#endif // UNISTACKBOT_ALGORITHM__ANALYTIC_PIPER_HPP_

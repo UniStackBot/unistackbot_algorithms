@@ -1,11 +1,12 @@
 #include "urdf_fk/urdf_fk.hpp"
 
+#include <map>
+#include <memory>
+#include <string>
+
 #include <kdl_parser/kdl_parser.hpp>
 #include <urdf_model/model.h>
 #include <urdf_parser/urdf_parser.h>
-
-#include <map>
-#include <string>
 
 namespace unistackbot_algorithm
 {
@@ -51,7 +52,7 @@ void rotationToQuat(const KDL::Rotation & R, CartesianPose & p)
 	}
 }
 
-}  // namespace
+} // namespace
 
 bool UrdfFk::init(const std::string & urdf_string, const std::string & base, const std::string & tip, std::string & message)
 {
@@ -128,7 +129,7 @@ bool UrdfFk::init(const std::string & urdf_string, const std::string & base, con
 			return false;
 		}
 		const auto & j = it->second;
-		std::vector<urdf::JointSharedPtr> up;   // 父链: j.parent_link -> base (自上而下回放)
+		std::vector<urdf::JointSharedPtr> up; // 父链: j.parent_link -> base (自上而下回放)
 		std::string cur = j->parent_link_name;
 		while (cur != base)
 		{
@@ -257,4 +258,4 @@ bool UrdfFk::jointAxesAtZero(std::vector<JointAxis> & out) const
 	return out.size() == joint_names_.size();
 }
 
-}  // namespace unistackbot_algorithm
+} // namespace unistackbot_algorithm

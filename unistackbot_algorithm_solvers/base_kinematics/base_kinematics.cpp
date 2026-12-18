@@ -23,11 +23,11 @@ std::map<std::string, BaseKinematicsMaker> & registry()
 	return reg;
 }
 
-}  // namespace
+} // namespace
 
 bool registerBaseKinematics(const std::string & name, BaseKinematicsMaker maker)
 {
-	return registry().emplace(name, maker).second;   // 重复名 false (组合根 bug fail-fast)
+	return registry().emplace(name, maker).second; // 重复名 false (组合根 bug fail-fast)
 }
 
 // 内置实现自注册 (首次工厂调用执行一次; 函数显式调用, 不用静态初始化器 —— dead-strip 防线)
@@ -60,4 +60,4 @@ std::vector<std::string> availableBaseKinematics()
 	return names;
 }
 
-}  // namespace unistackbot_algorithm
+} // namespace unistackbot_algorithm

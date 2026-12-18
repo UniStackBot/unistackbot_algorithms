@@ -8,37 +8,61 @@
  *   ③ FK 幂等闭合 —— 同 q 两次求解恒等
  *   ④ RT 纪律 —— fk/jacobian 路径零堆分配 (全局 new 计数器)
  */
+#include "urdf_fk/urdf_fk.hpp"
+
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <new>
 #include <string>
 
-#include "urdf_fk/urdf_fk.hpp"
-
 using unistackbot_algorithm::CartesianPose;
 using unistackbot_algorithm::UrdfFk;
 
 static int g_pass = 0;
 static int g_fail = 0;
-#define CHECK(cond) do { if (cond) { ++g_pass; } else { ++g_fail; std::printf("FAIL: %s\n", #cond); } } while (0)
+#define CHECK(cond)                                                                                                                                                                                    \
+	do                                                                                                                                                                                                 \
+	{                                                                                                                                                                                                  \
+		if (cond)                                                                                                                                                                                      \
+		{                                                                                                                                                                                              \
+			++g_pass;                                                                                                                                                                                  \
+		}                                                                                                                                                                                              \
+		else                                                                                                                                                                                           \
+		{                                                                                                                                                                                              \
+			++g_fail;                                                                                                                                                                                  \
+			std::printf("FAIL: %s\n", #cond);                                                                                                                                                          \
+		}                                                                                                                                                                                              \
+	} while (0)
 
 // ---- 全局 new/delete 计数器 (RT 零分配实证; new/delete 是全局函数不可 static) ----
 static std::size_t g_allocs = 0;
 static bool g_counting = false;
 void * operator new(std::size_t sz)
 {
-	if (g_counting) { ++g_allocs; }
+	if (g_counting)
+	{
+		++g_allocs;
+	}
 	return std::malloc(sz ? sz : 1);
 }
-void operator delete(void * p) noexcept {std::free(p);}
-void operator delete(void * p, std::size_t) noexcept {std::free(p);}
+void operator delete(void * p) noexcept
+{
+	std::free(p);
+}
+void operator delete(void * p, std::size_t) noexcept
+{
+	std::free(p);
+}
 
 // ---- 从磁盘读 URDF (参数给出; 由测试脚本传入 xacro 展开产物) ----
 static std::string loadFile(const char * path)
 {
 	FILE * f = std::fopen(path, "rb");
-	if (!f) {return "";}
+	if (!f)
+	{
+		return "";
+	}
 	std::string s;
 	char buf[65536];
 	std::size_t n;
@@ -50,8 +74,8 @@ static std::string loadFile(const char * path)
 	return s;
 }
 
-	int main(int argc, char ** argv)
-	{
+int main(int argc, char ** argv)
+{
 	if (argc < 2)
 	{
 		std::printf("用法: test_urdf_fk <urdf文件> <base> <tip>\n");
@@ -70,7 +94,7 @@ static std::string loadFile(const char * path)
 	CHECK(fk.init(urdf, base, tip, msg));
 	std::printf("[init] %s\n", msg.c_str());
 	const unsigned int n = fk.jointCount();
-	CHECK(n == 6 || n == 7);   // xarm7=7 / piper=6 (tip 参数化, 关节数随 URDF)
+	CHECK(n == 6 || n == 7); // xarm7=7 / piper=6 (tip 参数化, 关节数随 URDF)
 
 	// ---- ① 零位手算真值: 构型判定实测数据 (ik_decision_card §1) ----
 	// q=0 时 j7 轴点 = (0.206, 0, 0.1205); FK 求的是 link7 原点 (不是轴点),
@@ -84,14 +108,14 @@ static std::string loadFile(const char * path)
 	if (!strict)
 	{
 		// 非严格模式: 零位真值未手算, 只验单位化 (数学性质), 其余交 TF 对拍
-		const double qn0 = std::sqrt(p0.qw*p0.qw + p0.qx*p0.qx + p0.qy*p0.qy + p0.qz*p0.qz);
+		const double qn0 = std::sqrt(p0.qw * p0.qw + p0.qx * p0.qx + p0.qy * p0.qy + p0.qz * p0.qz);
 		CHECK(std::abs(qn0 - 1.0) < 1e-9);
 	}
 	// 直立构型: 末端姿态与基座平行 → 单位四元数或其负 (双覆盖)。
 	// 注意 y=3e-6/qw=-4e-6 量级的残差: URDF rpy=±1.5708 是 90° 的十进制截断,
 	// RPY→旋转矩阵数值化的固有误差, 非实现错误 → 容差 1e-5 (精确 90° 时可到 1e-12)
-	const double qn = std::sqrt(p0.qw*p0.qw + p0.qx*p0.qx + p0.qy*p0.qy + p0.qz*p0.qz);
-	CHECK(std::abs(qn - 1.0) < 1e-9);   // 单位化
+	const double qn = std::sqrt(p0.qw * p0.qw + p0.qx * p0.qx + p0.qy * p0.qy + p0.qz * p0.qz);
+	CHECK(std::abs(qn - 1.0) < 1e-9); // 单位化
 	if (strict)
 	{
 		// xarm7 零位姿态真值 (0,±1,0,0) = 绕 x 轴 ±90°: 标称位形各段 rpy(±90°,0,0)
@@ -109,7 +133,7 @@ static std::string loadFile(const char * path)
 	std::vector<double> q(n);
 	for (unsigned int i = 0; i < n; ++i)
 	{
-		q[i] = 0.3 * std::sin(static_cast<double>(i) + 1.0);   // 确定性非零位形
+		q[i] = 0.3 * std::sin(static_cast<double>(i) + 1.0); // 确定性非零位形
 	}
 	std::vector<double> J;
 	CHECK(fk.jacobian(q, J));
@@ -118,13 +142,15 @@ static std::string loadFile(const char * path)
 	double worst = 0.0;
 	for (unsigned int c = 0; c < n; ++c)
 	{
-		std::vector<double> qp = q, qm = q;
+		std::vector<double> qp = q;
+		std::vector<double> qm = q;
 		qp[c] += h;
 		qm[c] -= h;
-		CartesianPose pp, pm;
+		CartesianPose pp;
+		CartesianPose pm;
 		CHECK(fk.fk(qp, pp));
 		CHECK(fk.fk(qm, pm));
-		const double dpx = (pp.x - pm.x) / (2 * h);   // 线速度部分 (角速度部分差分噪声大, 抽查即可)
+		const double dpx = (pp.x - pm.x) / (2 * h); // 线速度部分 (角速度部分差分噪声大, 抽查即可)
 		const double diff = std::abs(dpx - J[0 * n + c]);
 		worst = std::max(worst, diff);
 	}
@@ -132,7 +158,8 @@ static std::string loadFile(const char * path)
 	CHECK(worst < 1e-6);
 
 	// ---- ③ FK 幂等闭合 ----
-	CartesianPose pa, pb;
+	CartesianPose pa;
+	CartesianPose pb;
 	CHECK(fk.fk(q, pa));
 	CHECK(fk.fk(q, pb));
 	CHECK(std::abs(pa.x - pb.x) < 1e-15 && std::abs(pa.z - pb.z) < 1e-15);

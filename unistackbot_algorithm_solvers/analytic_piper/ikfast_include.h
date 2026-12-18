@@ -14,4 +14,4 @@
 #include "ikfast.h"
 #pragma GCC diagnostic pop
 
-#endif  // UNISTACKBOT_ALGORITHM__IKFAST_INCLUDE_H_
+#endif // UNISTACKBOT_ALGORITHM__IKFAST_INCLUDE_H_

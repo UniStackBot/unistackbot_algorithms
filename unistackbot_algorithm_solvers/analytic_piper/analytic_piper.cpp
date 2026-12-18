@@ -1,20 +1,19 @@
+#include "analytic_common/analytic_common.hpp" // 适配层公共件 (2026-10-26 审核修 F10 抽取)
 #include "analytic_piper/analytic_piper.hpp"
-
-#include <Eigen/Dense>
+#include "ikfast_include.h"                    // vendored ikfast.h 的告警抑制包装 (见头内注释)
 
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <exception>
 
-#include "analytic_common/analytic_common.hpp"   // 适配层公共件 (2026-10-26 审核修 F10 抽取)
-#include "ikfast_include.h"   // vendored ikfast.h 的告警抑制包装 (见头内注释)
+#include <Eigen/Dense>
 
+using unistackbot_algorithm::RedundancyType;
 using unistackbot_algorithm::analytic_detail::closestToSeed;
 using unistackbot_algorithm::analytic_detail::filterToLimits;
 using unistackbot_algorithm::analytic_detail::isDuplicateSolution;
 using unistackbot_algorithm::analytic_detail::wrapToLimits;
-using unistackbot_algorithm::RedundancyType;
 
 namespace unistackbot_algorithm
 {
@@ -29,9 +28,7 @@ constexpr double kWristTolM = 0.001;
 // =piper_ikfast 隔离生成代码。
 namespace piper_ikfast
 {
-extern "C" bool pi_ComputeIk(
-	const IkReal * eetrans, const IkReal * eerot, const IkReal * pfree,
-	ikfast::IkSolutionListBase<IkReal> & solutions);
+extern "C" bool pi_ComputeIk(const IkReal * eetrans, const IkReal * eerot, const IkReal * pfree, ikfast::IkSolutionListBase<IkReal> & solutions);
 extern "C" int pi_GetNumFreeParameters();
 extern "C" int pi_GetNumJoints();
 }
@@ -53,7 +50,7 @@ void toIkFastInput(const CartesianPose & t, IkReal * eetrans, IkReal * eerot)
 		}
 	}
 }
-}  // namespace
+} // namespace
 
 WristFingerprint check_spherical_wrist(const UrdfFk & fk, double tol_m)
 {
@@ -69,14 +66,8 @@ WristFingerprint check_spherical_wrist(const UrdfFk & fk, double tol_m)
 	const JointAxis & b = axes[axes.size() - 2];
 	const JointAxis & c = axes[axes.size() - 1];
 	// 最小二乘共点: min_x Σ |(I - d dᵀ)(x - p)|²  →  (ΣA) x = Σ A p,  A = I - d dᵀ
-	const Eigen::Vector3d p[3] = {
-		Eigen::Vector3d(a.px, a.py, a.pz),
-		Eigen::Vector3d(b.px, b.py, b.pz),
-		Eigen::Vector3d(c.px, c.py, c.pz)};
-	const Eigen::Vector3d d[3] = {
-		Eigen::Vector3d(a.dx, a.dy, a.dz),
-		Eigen::Vector3d(b.dx, b.dy, b.dz),
-		Eigen::Vector3d(c.dx, c.dy, c.dz)};
+	const Eigen::Vector3d p[3] = {Eigen::Vector3d(a.px, a.py, a.pz), Eigen::Vector3d(b.px, b.py, b.pz), Eigen::Vector3d(c.px, c.py, c.pz)};
+	const Eigen::Vector3d d[3] = {Eigen::Vector3d(a.dx, a.dy, a.dz), Eigen::Vector3d(b.dx, b.dy, b.dz), Eigen::Vector3d(c.dx, c.dy, c.dz)};
 	Eigen::Matrix3d m = Eigen::Matrix3d::Zero();
 	Eigen::Vector3d rhs = Eigen::Vector3d::Zero();
 	for (int i = 0; i < 3; ++i)
@@ -93,15 +84,13 @@ WristFingerprint check_spherical_wrist(const UrdfFk & fk, double tol_m)
 	{
 		Eigen::Vector3d dir = d[i];
 		dir.normalize();
-		const Eigen::Vector3d r =
-			(Eigen::Matrix3d::Identity() - dir * dir.transpose()) * (x - p[i]);
+		const Eigen::Vector3d r = (Eigen::Matrix3d::Identity() - dir * dir.transpose()) * (x - p[i]);
 		worst = std::max(worst, r.norm());
 	}
 	out.max_axis_dist_m = worst;
 	out.spherical = (worst <= tol_m);
-	out.message = out.spherical ?
-		"球腕成立: 末端三轴共点残差 " + std::to_string(worst) + " m ≤ 容差 " + std::to_string(tol_m) + " m" :
-		"非球腕: 末端三轴共点残差 " + std::to_string(worst) + " m > 容差 " + std::to_string(tol_m) + " m";
+	out.message = out.spherical ? "球腕成立: 末端三轴共点残差 " + std::to_string(worst) + " m ≤ 容差 " + std::to_string(tol_m) + " m"
+								: "非球腕: 末端三轴共点残差 " + std::to_string(worst) + " m > 容差 " + std::to_string(tol_m) + " m";
 	return out;
 }
 
@@ -114,8 +103,7 @@ bool AnalyticPiper::init(const UrdfFk * fk, std::string & message)
 	}
 	if (fk->jointCount() != 6)
 	{
-		message = "analytic_piper 仅支持 6 关节链 (实际 " +
-		          std::to_string(fk->jointCount()) + "); 冗余臂请显式选 dls —— 不做自动推断";
+		message = "analytic_piper 仅支持 6 关节链 (实际 " + std::to_string(fk->jointCount()) + "); 冗余臂请显式选 dls —— 不做自动推断";
 		return false;
 	}
 	const WristFingerprint fp = check_spherical_wrist(*fk, kWristTolM);
@@ -126,14 +114,12 @@ bool AnalyticPiper::init(const UrdfFk * fk, std::string & message)
 		return false;
 	}
 	fk_ = fk;
-	ready_ = true;   // IKFast 闭式数学已接入 (2026-09-22), 指纹通过即就绪
+	ready_ = true; // IKFast 闭式数学已接入 (2026-09-22), 指纹通过即就绪
 	message = "结构指纹通过 (" + fp.message + "); IKFast 闭式解就绪 (Transform6D, 6 关节)";
 	return true;
 }
 
-int AnalyticPiper::solveAll(
-	const CartesianPose & target,
-	std::vector<std::vector<double>> & solutions) const
+int AnalyticPiper::solveAll(const CartesianPose & target, std::vector<std::vector<double>> & solutions) const
 {
 	solutions.clear();
 	if (!ready_)
@@ -170,7 +156,7 @@ int AnalyticPiper::solveAll(
 		// IKFast 枚举任意 q+2πk 表示, 折叠可回限位内的解此前被误拒
 		sols.GetSolution(i).GetSolution(buf.data(), nullptr);
 		std::vector<double> q(buf.begin(), buf.end());
-		if (!wrapToLimits(q, lo, hi))   // 非有限解弃 (isfinite 守卫)
+		if (!wrapToLimits(q, lo, hi)) // 非有限解弃 (isfinite 守卫)
 		{
 			continue;
 		}
@@ -182,15 +168,10 @@ int AnalyticPiper::solveAll(
 	return static_cast<int>(solutions.size());
 }
 
-IkResult AnalyticPiper::solve(
-	const CartesianPose & target,
-	const std::vector<double> & seed,
-	const RedundancyPreference & red,
-	std::vector<double> & out_q,
-	DlsIkStats * stats,
-	SolveMode mode) const
+IkResult AnalyticPiper::solve(const CartesianPose & target, const std::vector<double> & seed, const RedundancyPreference & red, std::vector<double> & out_q, DlsIkStats * stats, SolveMode mode) const
 {
-	const auto fail = [&](IkResult r) {
+	const auto fail = [&](IkResult r)
+	{
 		if (stats != nullptr)
 		{
 			DlsIkStats s;
@@ -201,7 +182,7 @@ IkResult AnalyticPiper::solve(
 	};
 	if (!ready_ || fk_ == nullptr || seed.size() != fk_->jointCount())
 	{
-		return fail(IkResult::NOT_READY);   // 契约 1: 不改 out_q
+		return fail(IkResult::NOT_READY); // 契约 1: 不改 out_q
 	}
 	// 6 轴非冗余: 冗余偏好无操作空间 (契约语义诚实优先)
 	if (red.type != RedundancyType::PRESERVE)
@@ -215,29 +196,29 @@ IkResult AnalyticPiper::solve(
 	const int n = solveAll(target, all);
 	if (n <= 0)
 	{
-		return fail(IkResult::UNREACHABLE);   // 闭式枚举 0 解 = 目标不在工作空间
+		return fail(IkResult::UNREACHABLE); // 闭式枚举 0 解 = 目标不在工作空间
 	}
 	std::vector<std::vector<double>> valid;
 	filterToLimits(all, fk_->qMin(), fk_->qMax(), valid);
 	if (valid.empty())
 	{
-		return fail(IkResult::LIMIT_CONFLICT);   // 有解但全部越限位
+		return fail(IkResult::LIMIT_CONFLICT); // 有解但全部越限位
 	}
 	const std::vector<double> * best = closestToSeed(valid, seed);
-	out_q = *best;   // 唯一写入点 (契约 1)
+	out_q = *best; // 唯一写入点 (契约 1)
 	if (stats != nullptr)
 	{
 		DlsIkStats s;
 		s.ok = true;
-		s.iterations = 0;          // 闭式: 无迭代
+		s.iterations = 0; // 闭式: 无迭代
 		s.restarts_used = 0;
-		s.solve_us = 0.0;          // 调用方侧计时; 适配层不内嵌时钟 (RT 无 clock 依赖)
+		s.solve_us = 0.0; // 调用方侧计时; 适配层不内嵌时钟 (RT 无 clock 依赖)
 		s.timed_out = false;
-		s.min_sigma = -1.0;        // 无雅可比 (契约 5 允许)
+		s.min_sigma = -1.0; // 无雅可比 (契约 5 允许)
 		*stats = s;
 	}
 	(void)mode;
 	return IkResult::OK;
 }
 
-}  // namespace unistackbot_algorithm
+} // namespace unistackbot_algorithm

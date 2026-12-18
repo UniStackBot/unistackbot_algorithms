@@ -1,13 +1,13 @@
 #ifndef UNISTACKBOT_ALGORITHM__IK_SOLVER_HPP_
 #define UNISTACKBOT_ALGORITHM__IK_SOLVER_HPP_
 
-#include <cstddef>
-#include <string>
-#include <vector>
-
 #include "ik_result/ik_result.hpp"
 #include "ik_solver/redundancy.hpp"
 #include "urdf_fk/urdf_fk.hpp"
+
+#include <cstddef>
+#include <string>
+#include <vector>
 
 namespace unistackbot_algorithm
 {
@@ -68,15 +68,15 @@ enum class SolveMode : uint8_t
 struct DlsIkStats
 {
 	bool ok{false};
-	int iterations{0};        // 成功种子的迭代数 (失败=0)
-	int restarts_used{0};    // 消耗的重启数 (0 = 调用方种子直接命中)
-	double solve_us{0.0};    // 总耗时 [µs]
-	double final_err{0.0};   // 失败时的最终误差范数 (成功=0)
-	bool timed_out{false};   // 失败是否因 timeout_ns 预算耗尽 (与迭代上限/局部极小区分:
-	                        // 超时 ≠ 不可解 —— 放宽预算或换种子仍可解, CM 降级策略据此分流)
-	double min_sigma{-1.0};  // 奇异接近度遥测: 最佳配置点的雅可比最小奇异值。
-	                        // 成功=解处; 失败=加权误差最低的失败尝试处; 粘性拒绝=被拒解处。
-	                        // <0 = 本轮未进入迭代 (NOT_READY/UNREACHABLE 几何预检等)
+	int iterations{0};      // 成功种子的迭代数 (失败=0)
+	int restarts_used{0};   // 消耗的重启数 (0 = 调用方种子直接命中)
+	double solve_us{0.0};   // 总耗时 [µs]
+	double final_err{0.0};  // 失败时的最终误差范数 (成功=0)
+	bool timed_out{false};  // 失败是否因 timeout_ns 预算耗尽 (与迭代上限/局部极小区分:
+							// 超时 ≠ 不可解 —— 放宽预算或换种子仍可解, CM 降级策略据此分流)
+	double min_sigma{-1.0}; // 奇异接近度遥测: 最佳配置点的雅可比最小奇异值。
+							// 成功=解处; 失败=加权误差最低的失败尝试处; 粘性拒绝=被拒解处。
+							// <0 = 本轮未进入迭代 (NOT_READY/UNREACHABLE 几何预检等)
 };
 
 class IkSolver
@@ -95,7 +95,12 @@ public:
 	 * stats:  可选出参 (nullptr 忽略) —— 契约 5
 	 * mode:   见契约 3; 调用方显式声明意图, 不从种子隐式推断
 	 */
-	[[nodiscard]] virtual IkResult solve(const CartesianPose & target, const std::vector<double> & seed, const RedundancyPreference & red, std::vector<double> & out_q, DlsIkStats * stats = nullptr,
+	[[nodiscard]] virtual IkResult solve(
+		const CartesianPose & target,
+		const std::vector<double> & seed,
+		const RedundancyPreference & red,
+		std::vector<double> & out_q,
+		DlsIkStats * stats = nullptr,
 		SolveMode mode = SolveMode::STREAMING) const = 0;
 
 	[[nodiscard]] virtual bool ready() const = 0;
@@ -119,8 +124,10 @@ public:
 	// 运行期预算设定 (可选能力, 2026-09-29; CM 的 message_rate 自适应档消费):
 	// 显式档 (explicit) 不调用; 自适应档由 CM 按实测消息间隔调用。默认空 =
 	// 实现预算固定 (调用方的自适应档对不支持的实现自动退化为显式值)。
-	virtual void setBudgetMs(double /*timeout_ms*/) {}
+	virtual void setBudgetMs(double /*timeout_ms*/)
+	{
+	}
 };
 
-}  // namespace unistackbot_algorithm
-#endif  // UNISTACKBOT_ALGORITHM__IK_SOLVER_HPP_
+} // namespace unistackbot_algorithm
+#endif // UNISTACKBOT_ALGORITHM__IK_SOLVER_HPP_

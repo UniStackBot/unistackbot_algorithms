@@ -1,11 +1,11 @@
 #ifndef UNISTACKBOT_ALGORITHM__CHASSIS__CHASSIS_SOLVER_HPP_
 #define UNISTACKBOT_ALGORITHM__CHASSIS__CHASSIS_SOLVER_HPP_
 
+#include "base_kinematics/base_kinematics.hpp" // BodyTwist / BaseActuatorSpec / BaseActuatorType
+
 #include <cstdint>
 #include <string>
 #include <vector>
-
-#include "base_kinematics/base_kinematics.hpp"   // BodyTwist / BaseActuatorSpec / BaseActuatorType
 
 namespace unistackbot_algorithm
 {
@@ -36,31 +36,31 @@ namespace unistackbot_algorithm
 // 装配配置 (yaml → 控制器 → 此处)
 struct ChassisConfig
 {
-	std::string vendor_config_path;             // 部署资产路径 (实现私有: 几何/限幅/参数组)。必需而空 = init 拒
-	std::vector<std::string> steering_joints;   // 转向关节名 ×N, 轮位序 (见条款 2)
-	std::vector<std::string> drive_joints;      // 驱动轮关节名 ×N, 轮位序
+	std::string vendor_config_path;           // 部署资产路径 (实现私有: 几何/限幅/参数组)。必需而空 = init 拒
+	std::vector<std::string> steering_joints; // 转向关节名 ×N, 轮位序 (见条款 2)
+	std::vector<std::string> drive_joints;    // 驱动轮关节名 ×N, 轮位序
 };
 
 // 每周期命令 (壳翻译 /cmd_vel + 急停通道而来)
 struct ChassisCommand
 {
-	double vx{0.0};             // m/s, 前进为正 (REP-103 车体系)
-	double vy{0.0};             // m/s, 向左为正
-	double wz{0.0};             // rad/s, 逆时针为正
-	bool fault{false};          // 外部故障请求 (锁存, 实现语义)
-	bool soft_estop{false};     // 外部软急停请求 (锁存)
-	bool clear_estop{false};    // 请求清除软急停 (无故障锁存时生效)
+	double vx{0.0};          // m/s, 前进为正 (REP-103 车体系)
+	double vy{0.0};          // m/s, 向左为正
+	double wz{0.0};          // rad/s, 逆时针为正
+	bool fault{false};       // 外部故障请求 (锁存, 实现语义)
+	bool soft_estop{false};  // 外部软急停请求 (锁存)
+	bool clear_estop{false}; // 请求清除软急停 (无故障锁存时生效)
 };
 
 // 每周期输出 (诊断遥测 = 诚实拒绝面)
 struct ChassisCycleOutput
 {
-	std::vector<double> steering_targets;   // rad (steering_joints 序)
-	std::vector<double> drive_targets;      // rad/s (drive_joints 序)
-	bool stopped{true};                     // 状态机自认已停
-	bool steer_aligned{true};               // 舵角已对齐 (可驱动)
-	bool command_active{false};             // 有有效运动命令
-	double smoothed_vx{0.0};                // 规划器平滑后的车体速度 (遥测)
+	std::vector<double> steering_targets; // rad (steering_joints 序)
+	std::vector<double> drive_targets;    // rad/s (drive_joints 序)
+	bool stopped{true};                   // 状态机自认已停
+	bool steer_aligned{true};             // 舵角已对齐 (可驱动)
+	bool command_active{false};           // 有有效运动命令
+	double smoothed_vx{0.0};              // 规划器平滑后的车体速度 (遥测)
 	double smoothed_vy{0.0};
 	double smoothed_wz{0.0};
 };
@@ -82,15 +82,13 @@ public:
 
 	// 周期解算 (RT 环): cmd + 实测舵角(steering_joints 序) + dt → 轮端目标。
 	// steering_meas 预尺寸化 = steering_joints.size(); out 向量实现内写 (复用容量零分配)。
-	[[nodiscard]] virtual bool cycle(const ChassisCommand & cmd, const std::vector<double> & steering_meas,
-		double dt_s, ChassisCycleOutput & out) = 0;
+	[[nodiscard]] virtual bool cycle(const ChassisCommand & cmd, const std::vector<double> & steering_meas, double dt_s, ChassisCycleOutput & out) = 0;
 
 	// odom 真值: 反馈正解 + 滤波 (RT 环, 每反馈周期调用; 与 cycle 独立互不干扰)。
 	// 返回 false = 本拍无有效估计 (out 保持零), 调用方积分跳过本拍。
-	[[nodiscard]] virtual bool estimateTwist(const std::vector<double> & steering_meas,
-		const std::vector<double> & drive_meas, double dt_s, BodyTwist & out) = 0;
+	[[nodiscard]] virtual bool estimateTwist(const std::vector<double> & steering_meas, const std::vector<double> & drive_meas, double dt_s, BodyTwist & out) = 0;
 };
 
-}  // namespace unistackbot_algorithm
+} // namespace unistackbot_algorithm
 
-#endif  // UNISTACKBOT_ALGORITHM__CHASSIS__CHASSIS_SOLVER_HPP_
+#endif // UNISTACKBOT_ALGORITHM__CHASSIS__CHASSIS_SOLVER_HPP_

@@ -7,8 +7,8 @@
  * 2026-10-26 审核修 F1)。yaml 的 ik_solver 值与 xml 的 class name 一一对应
  * (裸短名, 机型 yaml 零改动)。
  */
-#include "pluginlib/class_list_macros.hpp"
-
 #include "analytic_piper/analytic_piper.hpp"
+
+#include "pluginlib/class_list_macros.hpp"
 
 PLUGINLIB_EXPORT_CLASS(unistackbot_algorithm::AnalyticPiper, unistackbot_algorithm::IkSolver)

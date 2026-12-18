@@ -10,15 +10,15 @@
  * (maxReach 预检→UNREACHABLE / 全饱和+大误差→LIMIT_CONFLICT / 非有限→SOLVE_FAILED)。
  * 契约 1 保证: 两链全部成功才落笔 out (先算后写)。
  */
+#include "urdf_fk/urdf_fk.hpp"
+#include "whole_body/whole_body.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <string>
 #include <vector>
 
 #include <Eigen/Geometry>
-
-#include "urdf_fk/urdf_fk.hpp"
-#include "whole_body/whole_body.hpp"
 
 class DualArmDls : public unistackbot_algorithm::WholeBodySolver
 {
@@ -42,7 +42,7 @@ public:
 		}
 		for (int side = 0; side < 2; ++side)
 		{
-			Chain & c = chains_[side];   // init 可变装配; solve 侧走 mutable 暖状态 (契约 2)
+			Chain & c = chains_[side]; // init 可变装配; solve 侧走 mutable 暖状态 (契约 2)
 			if (!c.fk.init(config.urdf, config.base_frame, config.end_frames[side], why))
 			{
 				return false;
@@ -70,15 +70,15 @@ public:
 		return true;
 	}
 
-	[[nodiscard]] unistackbot_algorithm::WholeBodyResult solve(const unistackbot_algorithm::WholeBodyInput & in,
-		unistackbot_algorithm::WholeBodyOutput & out) const override
+	[[nodiscard]] unistackbot_algorithm::WholeBodyResult solve(const unistackbot_algorithm::WholeBodyInput & in, unistackbot_algorithm::WholeBodyOutput & out) const override
 	{
 		using unistackbot_algorithm::WholeBodyResult;
 		if (!ready_ || in.q.size() != n_ || in.dq.size() != n_ || in.goals.size() != 2)
 		{
 			return WholeBodyResult::NOT_READY;
 		}
-		const auto goal_of = [&](const std::string & frame) -> const unistackbot_algorithm::CartesianGoal * {
+		const auto goal_of = [&](const std::string & frame) -> const unistackbot_algorithm::CartesianGoal *
+		{
 			for (const auto & g : in.goals)
 			{
 				if (g.frame == frame)
@@ -95,7 +95,7 @@ public:
 			const unistackbot_algorithm::CartesianGoal * g = goal_of(end_frames_[side]);
 			if (g == nullptr)
 			{
-				return WholeBodyResult::NOT_READY;   // 必需帧缺失 = 调用方契约违例
+				return WholeBodyResult::NOT_READY; // 必需帧缺失 = 调用方契约违例
 			}
 			const WholeBodyResult r = solveChain(side, *g, in, cr[side]);
 			if (r != WholeBodyResult::OK)
@@ -106,12 +106,12 @@ public:
 		out.q.assign(n_, 0.0);
 		out.dq.assign(n_, 0.0);
 		out.ddq.assign(n_, 0.0);
-		out.gravity.clear();   // 诚实能力: 运动学栈无动力学源
+		out.gravity.clear(); // 诚实能力: 运动学栈无动力学源
 		out.frames.clear();
 		out.tasks.clear();
 		for (int side = 0; side < 2; ++side)
 		{
-			const Chain & c = chains_[side];   // const solve + mutable 暖状态 (IkSolver 契约 4 同款)
+			const Chain & c = chains_[side]; // const solve + mutable 暖状态 (IkSolver 契约 4 同款)
 			const ChainResult & r = cr[side];
 			for (size_t i = 0; i < c.n; ++i)
 			{
@@ -120,7 +120,7 @@ public:
 				out.dq[gi] = r.dq[i];
 				out.ddq[gi] = r.ddq[i];
 			}
-			c.prev_dq = r.dq;   // 温启动状态仅在全成功后推进
+			c.prev_dq = r.dq; // 温启动状态仅在全成功后推进
 			c.warmed = true;
 			out.frames.push_back(unistackbot_algorithm::FramePose{c.end_frame, r.curr});
 			out.tasks.push_back(r.diag);
@@ -140,7 +140,7 @@ private:
 	{
 		unistackbot_algorithm::UrdfFk fk;
 		std::string end_frame;
-		std::vector<size_t> to_global;   // 链内 idx → control_joints 全序 idx
+		std::vector<size_t> to_global; // 链内 idx → control_joints 全序 idx
 		mutable std::vector<double> prev_dq;
 		mutable unistackbot_algorithm::UrdfFk::Scratch scratch;
 		mutable std::vector<double> jac_buf;
@@ -149,24 +149,26 @@ private:
 	};
 	struct ChainResult
 	{
-		std::vector<double> q_next, dq, ddq;
+		std::vector<double> q_next;
+		std::vector<double> dq;
+		std::vector<double> ddq;
 		unistackbot_algorithm::CartesianPose curr;
 		unistackbot_algorithm::TaskDiag diag;
 	};
 
-	[[nodiscard]] unistackbot_algorithm::WholeBodyResult solveChain(int side,
-		const unistackbot_algorithm::CartesianGoal & goal, const unistackbot_algorithm::WholeBodyInput & in,
-		ChainResult & cr) const
+	[[nodiscard]] unistackbot_algorithm::WholeBodyResult
+	solveChain(int side, const unistackbot_algorithm::CartesianGoal & goal, const unistackbot_algorithm::WholeBodyInput & in, ChainResult & cr) const
 	{
 		using unistackbot_algorithm::WholeBodyResult;
 		const Chain & c = chains_[side];
-		std::vector<double> q(c.n), dq(c.n);
+		std::vector<double> q(c.n);
+		std::vector<double> dq(c.n);
 		for (size_t i = 0; i < c.n; ++i)
 		{
 			q[i] = in.q[c.to_global[i]];
 			dq[i] = in.dq[c.to_global[i]];
 		}
-		(void)dq;   // DLS 主式不消费测量速度 (与 single_arm_dls 示例同口径)
+		(void)dq; // DLS 主式不消费测量速度 (与 single_arm_dls 示例同口径)
 		const auto & target = goal.target;
 		if (!std::isfinite(target.x) || !std::isfinite(target.y) || !std::isfinite(target.z))
 		{
@@ -204,8 +206,7 @@ private:
 		{
 			return WholeBodyResult::NOT_READY;
 		}
-		const Eigen::Map<const Eigen::Matrix<double, 6, Eigen::Dynamic, Eigen::RowMajor>> J(c.jac_buf.data(), 6,
-			static_cast<int>(c.n));
+		const Eigen::Map<const Eigen::Matrix<double, 6, Eigen::Dynamic, Eigen::RowMajor>> J(c.jac_buf.data(), 6, static_cast<int>(c.n));
 		Eigen::MatrixXd JJt = J * J.transpose();
 		JJt.diagonal().array() += kDampLambda * kDampLambda;
 		const Eigen::VectorXd dqv = J.transpose() * JJt.ldlt().solve(err);
@@ -238,8 +239,7 @@ private:
 		cr.curr = curr;
 		cr.diag.task = c.end_frame;
 		cr.diag.error = e_pos.norm();
-		cr.diag.state = cr.diag.error < kConvTol ? unistackbot_algorithm::TaskState::CONVERGED
-			: unistackbot_algorithm::TaskState::APPROACHING;
+		cr.diag.state = cr.diag.error < kConvTol ? unistackbot_algorithm::TaskState::CONVERGED : unistackbot_algorithm::TaskState::APPROACHING;
 		return WholeBodyResult::OK;
 	}
 
@@ -250,4 +250,4 @@ private:
 	size_t n_{0};
 };
 
-#endif  // UNISTACKBOT_ALGORITHM__DUALARM_DLS_HPP_
+#endif // UNISTACKBOT_ALGORITHM__DUALARM_DLS_HPP_

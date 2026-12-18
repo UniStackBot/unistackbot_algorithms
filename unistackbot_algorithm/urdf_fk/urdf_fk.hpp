@@ -5,10 +5,10 @@
 #include <string>
 #include <vector>
 
-#include <kdl/frames.hpp>
 #include <kdl/chain.hpp>
 #include <kdl/chainfksolverpos_recursive.hpp>
 #include <kdl/chainjnttojacsolver.hpp>
+#include <kdl/frames.hpp>
 
 namespace unistackbot_algorithm
 {
@@ -18,8 +18,13 @@ namespace unistackbot_algorithm
  */
 struct CartesianPose
 {
-	double x{0.0}, y{0.0}, z{0.0};               // 位置 [m]
-	double qw{1.0}, qx{0.0}, qy{0.0}, qz{0.0};   // 姿态四元数 (w 在前, 单位化)
+	double x{0.0};
+	double y{0.0};
+	double z{0.0}; // 位置 [m]
+	double qw{1.0};
+	double qx{0.0};
+	double qy{0.0};
+	double qz{0.0}; // 姿态四元数 (w 在前, 单位化)
 };
 
 /*
@@ -28,8 +33,12 @@ struct CartesianPose
  */
 struct JointAxis
 {
-	double px{0.0}, py{0.0}, pz{0.0};
-	double dx{0.0}, dy{0.0}, dz{1.0};
+	double px{0.0};
+	double py{0.0};
+	double pz{0.0};
+	double dx{0.0};
+	double dy{0.0};
+	double dz{1.0};
 };
 
 /*
@@ -59,11 +68,20 @@ public:
 	[[nodiscard]] bool init(const std::string & urdf_string, const std::string & base, const std::string & tip, std::string & message);
 
 	// 链上活动关节数 (init 成功后有效)
-	[[nodiscard]] unsigned int jointCount() const {return static_cast<unsigned int>(q_min_.size());}
+	[[nodiscard]] unsigned int jointCount() const
+	{
+		return static_cast<unsigned int>(q_min_.size());
+	}
 	// init 是否成功过 (装配态查询; 供下游求解器做前置检查)
-	[[nodiscard]] bool ready() const {return ready_;}
+	[[nodiscard]] bool ready() const
+	{
+		return ready_;
+	}
 	// 粗可达半径上界 [m]: 链上相邻段原点距离之和 (几何预检用, 非精确工作空间)
-	[[nodiscard]] double maxReach() const {return max_reach_;}
+	[[nodiscard]] double maxReach() const
+	{
+		return max_reach_;
+	}
 
 	// FK: 关节角 (长度 = jointCount) -> 末端位姿。init 未成功返回 false。
 	[[nodiscard]] bool fk(const std::vector<double> & q, CartesianPose & out) const;
@@ -82,14 +100,26 @@ public:
 	[[nodiscard]] bool jacobian(const std::vector<double> & q, std::vector<double> & jac_rowmajor, Scratch & scratch) const;
 
 	// 关节限位 (init 时自 URDF 提取; 长度 = jointCount)
-	[[nodiscard]] const std::vector<double> & qMin() const {return q_min_;}
-	[[nodiscard]] const std::vector<double> & qMax() const {return q_max_;}
+	[[nodiscard]] const std::vector<double> & qMin() const
+	{
+		return q_min_;
+	}
+	[[nodiscard]] const std::vector<double> & qMax() const
+	{
+		return q_max_;
+	}
 	// 链序关节名 (基座->tip; fk() 的 q 向量按此顺序)
-	[[nodiscard]] const std::vector<std::string> & jointNames() const {return joint_names_;}
+	[[nodiscard]] const std::vector<std::string> & jointNames() const
+	{
+		return joint_names_;
+	}
 
 	// 内部 KDL 链只读访问 (2026-09-29): 供需要 KDL::Chain 构造的求解器复用
 	// (TRAC-IK 适配层先例) —— 同一份数据源, 免二次解析; 只读不共享可变状态。
-	[[nodiscard]] const KDL::Chain & chain() const {return chain_;}
+	[[nodiscard]] const KDL::Chain & chain() const
+	{
+		return chain_;
+	}
 
 	// 链序各活动关节的轴 (base 系, 零位; 长度 = jointCount)。结构指纹判定用。
 	[[nodiscard]] bool jointAxesAtZero(std::vector<JointAxis> & out) const;
@@ -98,12 +128,13 @@ private:
 	KDL::Chain chain_;
 	std::unique_ptr<KDL::ChainFkSolverPos_recursive> fk_solver_;
 	std::unique_ptr<KDL::ChainJntToJacSolver> jac_solver_;
-	std::vector<double> q_min_, q_max_;   // 链序限位 (init 时自 URDF 提取)
-	std::vector<std::string> joint_names_;   // 链序关节名
-	std::vector<JointAxis> axes_;   // 链序关节轴 (base 系, 零位; init 时提取)
+	std::vector<double> q_min_;
+	std::vector<double> q_max_;            // 链序限位 (init 时自 URDF 提取)
+	std::vector<std::string> joint_names_; // 链序关节名
+	std::vector<JointAxis> axes_;          // 链序关节轴 (base 系, 零位; init 时提取)
 	bool ready_{false};
-	double max_reach_{0.0};   // 链长上界 (init 时累计)
+	double max_reach_{0.0}; // 链长上界 (init 时累计)
 };
 
-}  // namespace unistackbot_algorithm
-#endif  // UNISTACKBOT_ALGORITHM__URDF_FK_HPP_
+} // namespace unistackbot_algorithm
+#endif // UNISTACKBOT_ALGORITHM__URDF_FK_HPP_

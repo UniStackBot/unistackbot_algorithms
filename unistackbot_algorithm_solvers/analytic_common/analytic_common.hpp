@@ -66,9 +66,7 @@ inline bool isDuplicateSolution(const std::vector<std::vector<double>> & solutio
 }
 
 // 限位过滤 (kLimitEpsRad 微容差); 全越限由调用方判 LIMIT_CONFLICT
-inline void filterToLimits(
-	const std::vector<std::vector<double>> & all, const std::vector<double> & lo, const std::vector<double> & hi,
-	std::vector<std::vector<double>> & valid)
+inline void filterToLimits(const std::vector<std::vector<double>> & all, const std::vector<double> & lo, const std::vector<double> & hi, std::vector<std::vector<double>> & valid)
 {
 	valid.clear();
 	valid.reserve(all.size());
@@ -87,8 +85,7 @@ inline void filterToLimits(
 }
 
 // 距 seed 最近解 (STREAMING=粘性 / COLD_START=最近分支); valid 空 → nullptr
-inline const std::vector<double> * closestToSeed(
-	const std::vector<std::vector<double>> & valid, const std::vector<double> & seed)
+inline const std::vector<double> * closestToSeed(const std::vector<std::vector<double>> & valid, const std::vector<double> & seed)
 {
 	const std::vector<double> * best = nullptr;
 	double best_d2 = 0.0;
@@ -109,7 +106,7 @@ inline const std::vector<double> * closestToSeed(
 	return best;
 }
 
-}  // namespace analytic_detail
-}  // namespace unistackbot_algorithm
+} // namespace analytic_detail
+} // namespace unistackbot_algorithm
 
-#endif  // UNISTACKBOT_ALGORITHM__ANALYTIC_COMMON_HPP_
+#endif // UNISTACKBOT_ALGORITHM__ANALYTIC_COMMON_HPP_

@@ -1,6 +1,7 @@
 #include "base_kinematics/base_kinematics.hpp"
 
 #include <cmath>
+#include <memory>
 
 namespace unistackbot_algorithm
 {
@@ -26,13 +27,19 @@ namespace
  *   - 低速死区: |v_i| < 死区 且 twist 非零 → 保持上次转角 (只驱动轮速);
  *     twist≈0 → 转角缓回 0? 不 —— 保持 (回零会造成下次起跑转向瞬转)
  */
-constexpr double kFlipEps = 1e-9;    // 模块速度幅值低于此 = 无方向, 保持转角
+constexpr double kFlipEps = 1e-9; // 模块速度幅值低于此 = 无方向, 保持转角
 constexpr double kRad2Wrap = 2.0 * M_PI;
 
 double wrapPi(double a)
 {
-	while (a > M_PI) { a -= kRad2Wrap; }
-	while (a < -M_PI) { a += kRad2Wrap; }
+	while (a > M_PI)
+	{
+		a -= kRad2Wrap;
+	}
+	while (a < -M_PI)
+	{
+		a += kRad2Wrap;
+	}
 	return a;
 }
 
@@ -43,15 +50,13 @@ public:
 	{
 		if (cfg.joints.size() < 4 || cfg.joints.size() % 2 != 0)
 		{
-			err = "n_steer 需要 joints=[steer_1, wheel_1, ...] 偶数对通道 (2N, N≥2), 实得 " +
-				std::to_string(cfg.joints.size());
+			err = "n_steer 需要 joints=[steer_1, wheel_1, ...] 偶数对通道 (2N, N≥2), 实得 " + std::to_string(cfg.joints.size());
 			return false;
 		}
 		const std::size_t n = cfg.joints.size() / 2;
 		if (cfg.params.size() != 1 + 3 * n)
 		{
-			err = "n_steer 需要 params=[轮半径, 零位偏置×N, 安装位x×N, y×N] 共 " +
-				std::to_string(1 + 3 * n) + " 个, 实得 " + std::to_string(cfg.params.size());
+			err = "n_steer 需要 params=[轮半径, 零位偏置×N, 安装位x×N, y×N] 共 " + std::to_string(1 + 3 * n) + " 个, 实得 " + std::to_string(cfg.params.size());
 			return false;
 		}
 		if (!std::isfinite(cfg.params[0]) || !(cfg.params[0] > 0.0))
@@ -87,7 +92,7 @@ public:
 			py_[i] = cfg.params[1 + 2 * n + i];
 		}
 		specs_.clear();
-		last_steer_.assign(n, 0.0);   // 初始转角 = 零位+偏置 (直立向前)
+		last_steer_.assign(n, 0.0); // 初始转角 = 零位+偏置 (直立向前)
 		for (std::size_t i = 0; i < n; ++i)
 		{
 			specs_.push_back({cfg.joints[2 * i], BaseActuatorType::Position});
@@ -97,9 +102,18 @@ public:
 		return true;
 	}
 
-	[[nodiscard]] std::vector<BaseActuatorSpec> specs() const override {return specs_;}
-	[[nodiscard]] std::size_t actuatorCount() const override {return 2 * n_;}
-	[[nodiscard]] bool holonomic() const override {return true;}   // 舵轮族全向
+	[[nodiscard]] std::vector<BaseActuatorSpec> specs() const override
+	{
+		return specs_;
+	}
+	[[nodiscard]] std::size_t actuatorCount() const override
+	{
+		return 2 * n_;
+	}
+	[[nodiscard]] bool holonomic() const override
+	{
+		return true;
+	} // 舵轮族全向
 
 	void toActuators(const BodyTwist & t, std::vector<double> & out) override
 	{
@@ -139,46 +153,63 @@ public:
 		// 每模块触点速度 v_i = v + ω×p_i → (vx, vy, wz) 三参数最小二乘 (法方程
 		// 3×3, Cramer 闭式解零分配)。朴素平均在"模块质心≠base 原点"的机型
 		// (r1_pro Σpx=0.011m) 上有结构性偏差 (2026-10-15 实测: wz 0.4→0.3966)
-		double svx = 0.0, svy = 0.0, stau = 0.0, spx = 0.0, spy = 0.0, sm = 0.0;
+		double svx = 0.0;
+		double svy = 0.0;
+		double stau = 0.0;
+		double spx = 0.0;
+		double spy = 0.0;
+		double sm = 0.0;
 		for (std::size_t i = 0; i < n_; ++i)
 		{
-			const double a = fb[2 * i] - offset_[i];   // 去零位偏置 → 世界向角
-			const double w = fb[2 * i + 1] * r_;       // 轮线速度 (带符号)
-			const double cvx = std::cos(a) * w;        // 触点速度 = unit(α)·轮线速度
+			const double a = fb[2 * i] - offset_[i]; // 去零位偏置 → 世界向角
+			const double w = fb[2 * i + 1] * r_;     // 轮线速度 (带符号)
+			const double cvx = std::cos(a) * w;      // 触点速度 = unit(α)·轮线速度
 			const double cvy = std::sin(a) * w;
 			svx += cvx;
 			svy += cvy;
-			stau += px_[i] * cvy - py_[i] * cvx;       // (p × v_i)_z
+			stau += px_[i] * cvy - py_[i] * cvx; // (p × v_i)_z
 			spx += px_[i];
 			spy += py_[i];
 			sm += px_[i] * px_[i] + py_[i] * py_[i];
 		}
 		// 法方程 M·x = b: [[N,0,-spy],[0,N,spx],[-spy,spx,sm]]·[vx,vy,wz]ᵀ = [svx,svy,stau]ᵀ
 		const auto det3 = [](double a11, double a12, double a13, double a21, double a22, double a23, double a31, double a32, double a33)
-		{ return a11 * (a22 * a33 - a23 * a32) - a12 * (a21 * a33 - a23 * a31) + a13 * (a21 * a32 - a22 * a31); };
+		{
+			return a11 * (a22 * a33 - a23 * a32) - a12 * (a21 * a33 - a23 * a31) + a13 * (a21 * a32 - a22 * a31);
+		};
 		const double dn = static_cast<double>(n_);
-		const double D = det3(dn, 0.0, -spy, 0.0, dn, spx, -spy, spx, sm);   // N²(S−px̄²−pȳ²) > 0 (init 拒零力矩臂)
+		const double D = det3(dn, 0.0, -spy, 0.0, dn, spx, -spy, spx, sm); // N²(S−px̄²−pȳ²) > 0 (init 拒零力矩臂)
 		out.vx = det3(svx, 0.0, -spy, svy, dn, spx, stau, spx, sm) / D;
 		out.vy = det3(dn, svx, -spy, 0.0, svy, spx, -spy, stau, sm) / D;
 		out.wz = det3(dn, 0.0, svx, 0.0, dn, svy, -spy, spx, stau) / D;
 	}
 
-	[[nodiscard]] const char * name() const override {return "n_steer";}
+	[[nodiscard]] const char * name() const override
+	{
+		return "n_steer";
+	}
 
 private:
 	std::size_t n_{3};
 	double r_{0.1};
-	std::vector<double> offset_, px_, py_;
-	std::vector<double> last_steer_;   // 过零翻转记忆 (实例态, 契约 3)
+	std::vector<double> offset_;
+	std::vector<double> px_;
+	std::vector<double> py_;
+	std::vector<double> last_steer_; // 过零翻转记忆 (实例态, 契约 3)
 	std::vector<BaseActuatorSpec> specs_;
 };
 
-}  // namespace
+} // namespace
 
 // 自注册入口 (外链: base_kinematics.cpp 的 ensureBuiltin 首次工厂调用时执行)
 void registerNSteerKinematics()
 {
-	(void)registerBaseKinematics("n_steer", []() -> std::unique_ptr<BaseKinematics> {return std::make_unique<NSteerKinematics>(); });
+	(void)registerBaseKinematics(
+		"n_steer",
+		[]() -> std::unique_ptr<BaseKinematics>
+		{
+			return std::make_unique<NSteerKinematics>();
+		});
 }
 
-}  // namespace unistackbot_algorithm
+} // namespace unistackbot_algorithm

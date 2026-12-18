@@ -1,13 +1,14 @@
 #ifndef UNISTACKBOT_ALGORITHM__TRAC_IK_SOLVER__TRAC_IK_SOLVER_HPP_
 #define UNISTACKBOT_ALGORITHM__TRAC_IK_SOLVER__TRAC_IK_SOLVER_HPP_
 
+#include "ik_solver/ik_solver.hpp"
+#include "urdf_fk/urdf_fk.hpp"
+
 #include <memory>
 #include <string>
 #include <vector>
 
-#include "ik_solver/ik_solver.hpp"
 #include "trac_ik/trac_ik.hpp"
-#include "urdf_fk/urdf_fk.hpp"
 
 namespace unistackbot_algorithm
 {
@@ -51,10 +52,18 @@ public:
 
 	[[nodiscard]] bool init(const UrdfFk * fk, std::string & message) override;
 
-	[[nodiscard]] IkResult solve(const CartesianPose & target, const std::vector<double> & seed, const RedundancyPreference & red, std::vector<double> & out_q, DlsIkStats * stats = nullptr,
+	[[nodiscard]] IkResult solve(
+		const CartesianPose & target,
+		const std::vector<double> & seed,
+		const RedundancyPreference & red,
+		std::vector<double> & out_q,
+		DlsIkStats * stats = nullptr,
 		SolveMode mode = SolveMode::STREAMING) const override;
 
-	[[nodiscard]] bool ready() const override {return static_cast<bool>(solver_);}
+	[[nodiscard]] bool ready() const override
+	{
+		return static_cast<bool>(solver_);
+	}
 
 	// IkSolver 运行期预算口: TRAC-IK maxtime 是构造常量 → 重建实例 (~µs 级)
 	void setBudgetMs(double timeout_ms) override;
@@ -62,13 +71,14 @@ public:
 private:
 	// mutable: solve 是 const (接口契约), TRAC-IK 内部有重启计数状态
 	mutable std::unique_ptr<TRAC_IK::TRAC_IK> solver_;
-	const UrdfFk * fk_{nullptr};   // 重建用 (chain 单一数据源)
-	std::vector<double> qmin_, qmax_;
+	const UrdfFk * fk_{nullptr}; // 重建用 (chain 单一数据源)
+	std::vector<double> qmin_;
+	std::vector<double> qmax_;
 	unsigned int n_{0};
 	double timeout_s_{0.05};
 	bool distance_mode_{false};
 };
 
-}  // namespace unistackbot_algorithm
+} // namespace unistackbot_algorithm
 
-#endif  // UNISTACKBOT_ALGORITHM__TRAC_IK_SOLVER__TRAC_IK_SOLVER_HPP_
+#endif // UNISTACKBOT_ALGORITHM__TRAC_IK_SOLVER__TRAC_IK_SOLVER_HPP_

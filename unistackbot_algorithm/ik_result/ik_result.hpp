@@ -14,13 +14,13 @@ namespace unistackbot_algorithm
  */
 enum class IkResult : uint8_t
 {
-	OK = 0,               // 求解成功
-	UNREACHABLE = 1,      // 目标位姿超出工作空间 (可达性判定失败)
-	NEAR_SINGULAR = 2,    // 目标邻近奇异, 解不连续或关节速度超限
-	ITERATION_LIMIT = 3,  // 迭代上限内未收敛 (种子过远或无解)
-	LIMIT_CONFLICT = 4,   // 目标与关节限位冲突 (含冗余锁定值越限)
-	NOT_READY = 5,        // 求解器未就绪或调用维度不符 (契约违例)
-	UNSUPPORTED = 6,      // 请求的冗余偏好本求解器不支持 (如偏置构型的 ARM_ANGLE)
+	OK = 0,              // 求解成功
+	UNREACHABLE = 1,     // 目标位姿超出工作空间 (可达性判定失败)
+	NEAR_SINGULAR = 2,   // 目标邻近奇异, 解不连续或关节速度超限
+	ITERATION_LIMIT = 3, // 迭代上限内未收敛 (种子过远或无解)
+	LIMIT_CONFLICT = 4,  // 目标与关节限位冲突 (含冗余锁定值越限)
+	NOT_READY = 5,       // 求解器未就绪或调用维度不符 (契约违例)
+	UNSUPPORTED = 6,     // 请求的冗余偏好本求解器不支持 (如偏置构型的 ARM_ANGLE)
 };
 
 // 每码对应的标准信息 (单一事实源, 日志侧调用)
@@ -28,37 +28,41 @@ enum class IkResult : uint8_t
 {
 	switch (r)
 	{
-		case IkResult::OK:
-		{
-			return "求解成功";
-		}
-		case IkResult::UNREACHABLE:
-		{
-			return "目标位姿超出工作空间";
-		}
-		case IkResult::NEAR_SINGULAR:
-		{
-			return "目标邻近奇异, 解不连续或关节速度超限";
-		}
-		case IkResult::ITERATION_LIMIT:
-		{
-			return "迭代上限内未收敛 (种子过远或无解)";
-		}
-		case IkResult::LIMIT_CONFLICT:
-		{
-			return "目标与关节限位冲突 (含冗余锁定值越限)";
-		}
-		case IkResult::NOT_READY:
-		{
-			return "求解器未就绪或调用维度不符";
-		}
-		case IkResult::UNSUPPORTED:
-		{
-			return "请求的冗余偏好本求解器不支持";
-		}
+	case IkResult::OK:
+	{
+		return "求解成功";
+	}
+	case IkResult::UNREACHABLE:
+	{
+		return "目标位姿超出工作空间";
+	}
+	case IkResult::NEAR_SINGULAR:
+	{
+		return "目标邻近奇异, 解不连续或关节速度超限";
+	}
+	case IkResult::ITERATION_LIMIT:
+	{
+		return "迭代上限内未收敛 (种子过远或无解)";
+	}
+	case IkResult::LIMIT_CONFLICT:
+	{
+		return "目标与关节限位冲突 (含冗余锁定值越限)";
+	}
+	case IkResult::NOT_READY:
+	{
+		return "求解器未就绪或调用维度不符";
+	}
+	case IkResult::UNSUPPORTED:
+	{
+		return "请求的冗余偏好本求解器不支持";
+	}
+
+	default:
+		// No action for unhandled values.
+		break;
 	}
 	return "未知 IkResult";
 }
 
-}  // namespace unistackbot_algorithm
-#endif  // UNISTACKBOT_ALGORITHM__IK_RESULT_HPP_
+} // namespace unistackbot_algorithm
+#endif // UNISTACKBOT_ALGORITHM__IK_RESULT_HPP_

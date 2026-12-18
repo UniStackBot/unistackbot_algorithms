@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <cmath>
+#include <memory>
 
 namespace unistackbot_algorithm
 {
@@ -19,10 +20,11 @@ bool TracIk::init(const UrdfFk * fk, std::string & message)
 		return false;
 	}
 	n_ = fk->jointCount();
-	fk_ = fk;   // setBudgetMs 重建用
+	fk_ = fk; // setBudgetMs 重建用
 	qmin_ = fk->qMin();
 	qmax_ = fk->qMax();
-	KDL::JntArray lo(n_), hi(n_);
+	KDL::JntArray lo(n_);
+	KDL::JntArray hi(n_);
 	for (unsigned int i = 0; i < n_; ++i)
 	{
 		lo(i) = qmin_[i];
@@ -53,16 +55,17 @@ void TracIk::setBudgetMs(double timeout_ms)
 	const double t = timeout_ms / 1000.0;
 	if (std::abs(t - timeout_s_) < 1e-9)
 	{
-		return;   // 未变免重建
+		return; // 未变免重建
 	}
 	timeout_s_ = t;
-	KDL::JntArray lo(n_), hi(n_);
+	KDL::JntArray lo(n_);
+	KDL::JntArray hi(n_);
 	for (unsigned int i = 0; i < n_; ++i)
 	{
 		lo(i) = qmin_[i];
 		hi(i) = qmax_[i];
 	}
-	solver_ = std::make_unique<TRAC_IK::TRAC_IK>(fk_->chain(), lo, hi, timeout_s_, 1e-5, TRAC_IK::Distance);   // maxtime 构造常量 → 重建 (~µs 级); Distance 见 init 注
+	solver_ = std::make_unique<TRAC_IK::TRAC_IK>(fk_->chain(), lo, hi, timeout_s_, 1e-5, TRAC_IK::Distance); // maxtime 构造常量 → 重建 (~µs 级); Distance 见 init 注
 }
 
 IkResult TracIk::solve(const CartesianPose & target, const std::vector<double> & seed, const RedundancyPreference & red, std::vector<double> & out_q, DlsIkStats * stats, SolveMode mode) const
@@ -80,13 +83,13 @@ IkResult TracIk::solve(const CartesianPose & target, const std::vector<double> &
 	}
 	if (red.type == RedundancyType::LOCK_JOINT || red.type == RedundancyType::ARM_ANGLE)
 	{
-		return IkResult::UNSUPPORTED;   // 契约: 不支持的能力诚实拒绝
+		return IkResult::UNSUPPORTED; // 契约: 不支持的能力诚实拒绝
 	}
-	KDL::JntArray kdl_seed(n_), kdl_out(n_);
+	KDL::JntArray kdl_seed(n_);
+	KDL::JntArray kdl_out(n_);
 	for (unsigned int i = 0; i < n_; ++i)
 	{
-		kdl_seed(i) = (mode == SolveMode::STREAMING) ? seed[i]
-			: (qmin_[i] + qmax_[i]) / 2.0;
+		kdl_seed(i) = (mode == SolveMode::STREAMING) ? seed[i] : (qmin_[i] + qmax_[i]) / 2.0;
 	}
 	const KDL::Frame frame(KDL::Rotation::Quaternion(target.qx, target.qy, target.qz, target.qw), KDL::Vector(target.x, target.y, target.z));
 	const auto t0 = std::chrono::steady_clock::now();
@@ -99,7 +102,7 @@ IkResult TracIk::solve(const CartesianPose & target, const std::vector<double> &
 	}
 	if (rc <= 0)
 	{
-		return IkResult::ITERATION_LIMIT;   // 失败不改 out_q (契约 1)
+		return IkResult::ITERATION_LIMIT; // 失败不改 out_q (契约 1)
 	}
 	// 契约 3 分支粘性 (对齐 DlsIk jump_threshold=1.5 L1, STREAMING 专属): Distance
 	// 已压制渐移, 此守卫兜底单步大跳 (SQP 全灭只剩远端重启解时诚实拒绝, CM 保持
@@ -117,7 +120,7 @@ IkResult TracIk::solve(const CartesianPose & target, const std::vector<double> &
 			{
 				stats->solve_us = us;
 			}
-			return IkResult::ITERATION_LIMIT;   // 粘性拒绝 ≠ 不可解 (DlsIk 同款语义)
+			return IkResult::ITERATION_LIMIT; // 粘性拒绝 ≠ 不可解 (DlsIk 同款语义)
 		}
 	}
 	// eps 口径: TRAC-IK 收敛容差 1e-5 宽于本仓 1e-6 回代验收口径; 适配层不持
@@ -134,4 +137,4 @@ IkResult TracIk::solve(const CartesianPose & target, const std::vector<double> &
 	return IkResult::OK;
 }
 
-}  // namespace unistackbot_algorithm
+} // namespace unistackbot_algorithm

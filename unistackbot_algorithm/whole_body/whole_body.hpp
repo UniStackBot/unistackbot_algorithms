@@ -1,11 +1,11 @@
 #ifndef UNISTACKBOT_ALGORITHM__WHOLE_BODY_HPP_
 #define UNISTACKBOT_ALGORITHM__WHOLE_BODY_HPP_
 
+#include "urdf_fk/urdf_fk.hpp" // CartesianPose
+
 #include <cstdint>
 #include <string>
 #include <vector>
-
-#include "urdf_fk/urdf_fk.hpp"   // CartesianPose
 
 namespace unistackbot_algorithm
 {
@@ -62,8 +62,8 @@ enum class TaskState : uint8_t
 
 struct CartesianGoal
 {
-	std::string frame;         // ∈ WholeBodyConfig::end_frames
-	CartesianPose target;      // base 系 = WholeBodyConfig.base_frame (与 CM ~/command 同系)
+	std::string frame;    // ∈ WholeBodyConfig::end_frames
+	CartesianPose target; // base 系 = WholeBodyConfig.base_frame (与 CM ~/command 同系)
 };
 
 struct FramePose
@@ -74,8 +74,8 @@ struct FramePose
 
 struct TaskDiag
 {
-	std::string task;                                   // 任务名 (end_frame 名或实现私有任务名)
-	double error{0.0};                                  // 当前误差范数 (领域量)
+	std::string task;  // 任务名 (end_frame 名或实现私有任务名)
+	double error{0.0}; // 当前误差范数 (领域量)
 	TaskState state{TaskState::APPROACHING};
 };
 
@@ -87,11 +87,11 @@ struct TaskDiag
  */
 enum class WholeBodyResult : uint8_t
 {
-	OK = 0,               // out 完整写入
-	NOT_READY = 1,        // 未 init / 维度门失败 (装配错误, 致命)
-	UNREACHABLE = 2,      // 目标不可达 (末端出安全可达域 / 目标非有限)
-	LIMIT_CONFLICT = 3,   // 约束不可行 (限位/刹车包络冲突)
-	SOLVE_FAILED = 4,     // QP 失败 / 层级违约 (保持上一解)
+	OK = 0,             // out 完整写入
+	NOT_READY = 1,      // 未 init / 维度门失败 (装配错误, 致命)
+	UNREACHABLE = 2,    // 目标不可达 (末端出安全可达域 / 目标非有限)
+	LIMIT_CONFLICT = 3, // 约束不可行 (限位/刹车包络冲突)
+	SOLVE_FAILED = 4,   // QP 失败 / 层级违约 (保持上一解)
 };
 
 // 每码对应的标准信息 (单一事实源, 日志侧调用; ik_result_message 同款)
@@ -99,26 +99,30 @@ enum class WholeBodyResult : uint8_t
 {
 	switch (r)
 	{
-		case WholeBodyResult::OK:
-		{
-			return "解算成功";
-		}
-		case WholeBodyResult::NOT_READY:
-		{
-			return "求解器未就绪或维度不符";
-		}
-		case WholeBodyResult::UNREACHABLE:
-		{
-			return "目标不可达";
-		}
-		case WholeBodyResult::LIMIT_CONFLICT:
-		{
-			return "约束不可行 (限位/刹车包络冲突)";
-		}
-		case WholeBodyResult::SOLVE_FAILED:
-		{
-			return "QP 失败或层级违约";
-		}
+	case WholeBodyResult::OK:
+	{
+		return "解算成功";
+	}
+	case WholeBodyResult::NOT_READY:
+	{
+		return "求解器未就绪或维度不符";
+	}
+	case WholeBodyResult::UNREACHABLE:
+	{
+		return "目标不可达";
+	}
+	case WholeBodyResult::LIMIT_CONFLICT:
+	{
+		return "约束不可行 (限位/刹车包络冲突)";
+	}
+	case WholeBodyResult::SOLVE_FAILED:
+	{
+		return "QP 失败或层级违约";
+	}
+
+	default:
+		// No action for unhandled values.
+		break;
 	}
 	return "未知结果码";
 }
@@ -142,22 +146,24 @@ struct WholeBodyConfig
 	std::vector<std::string> end_frames;       // 末端集合 (替"左右手"双参签名)
 	std::vector<std::string> telemetry_frames; // 遥测帧表 (替 getLeftHandPose 家族; 合法集合由实现声明, 未知名 init 拒)
 	double dt_s;                               // worker 节拍约定值 (v0.2; 壳装配期对照自身节拍校验, 不一致拒启——单一真相在壳)
-	std::string vendor_config_path;            // 实现私有 (权重/优先级/容差)。与 urdf 的不对称是设计: URDF 是运行时参数 (字符串), 厂商配置是部署资产 (路径)。空 = 本实现无厂商参数; 实现必需而空 = init 拒
+	std::string vendor_config_path; // 实现私有 (权重/优先级/容差)。与 urdf 的不对称是设计: URDF 是运行时参数 (字符串), 厂商配置是部署资产 (路径)。空 = 本实现无厂商参数; 实现必需而空 = init 拒
 };
 
 struct WholeBodyInput
 {
-	std::vector<double> q;                     // 测量 (control_joints 序; 无速度测量时 dq 由壳传零)
-	std::vector<double> dq;                    // 测量 (control_joints 序)
-	std::vector<CartesianGoal> goals;          // 最新目标集合 (壳经值通道交接, 求解器不知情)
+	std::vector<double> q;            // 测量 (control_joints 序; 无速度测量时 dq 由壳传零)
+	std::vector<double> dq;           // 测量 (control_joints 序)
+	std::vector<CartesianGoal> goals; // 最新目标集合 (壳经值通道交接, 求解器不知情)
 };
 
 struct WholeBodyOutput
 {
-	std::vector<double> q, dq, ddq;            // 关节指令 (control_joints 序)
-	std::vector<double> gravity;               // 结果内带重力矩 (control_joints 序; 契约 5)
-	std::vector<FramePose> frames;             // telemetry_frames 当前位姿 (遥测随解出)
-	std::vector<TaskDiag> tasks;               // 各任务诊断 (诚实拒绝面)
+	std::vector<double> q;
+	std::vector<double> dq;
+	std::vector<double> ddq;       // 关节指令 (control_joints 序)
+	std::vector<double> gravity;   // 结果内带重力矩 (control_joints 序; 契约 5)
+	std::vector<FramePose> frames; // telemetry_frames 当前位姿 (遥测随解出)
+	std::vector<TaskDiag> tasks;   // 各任务诊断 (诚实拒绝面)
 };
 
 class WholeBodySolver
@@ -177,5 +183,5 @@ public:
 	[[nodiscard]] virtual WholeBodyResult solve(const WholeBodyInput & in, WholeBodyOutput & out) const = 0;
 };
 
-}  // namespace unistackbot_algorithm
-#endif  // UNISTACKBOT_ALGORITHM__WHOLE_BODY_HPP_
+} // namespace unistackbot_algorithm
+#endif // UNISTACKBOT_ALGORITHM__WHOLE_BODY_HPP_

@@ -99,6 +99,6 @@ using BaseKinematicsMaker = std::unique_ptr<BaseKinematics> (*)();
 // 各实现文件的自注册入口 (ensureBuiltin 首次工厂调用时逐一执行)
 void registerNSteerKinematics();
 
-}  // namespace unistackbot_algorithm
+} // namespace unistackbot_algorithm
 
-#endif  // UNISTACKBOT_ALGORITHM__BASE_KINEMATICS__BASE_KINEMATICS_HPP_
+#endif // UNISTACKBOT_ALGORITHM__BASE_KINEMATICS__BASE_KINEMATICS_HPP_
