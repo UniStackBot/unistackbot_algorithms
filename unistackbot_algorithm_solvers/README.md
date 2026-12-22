@@ -55,12 +55,10 @@ cd UniStackBot_ws && colcon build --symlink-install --packages-up-to unistackbot
 2. `ik_plugins/` 加注册三件：EXPORT_CLASS + plugin.xml + CMake 一行
 3. 机型 yaml 改一行选用（`ik_solver:` / `solver:`），启动日志回显激活解
 
-外部团队同款路径（兄弟包或独立 clone 均可）：[ABI v5 插件指南](https://github.com/UniStackBot/UniStackBot/blob/unistackbot_22.04/docs/guides/writing_control_algorithm_plugin.md)。
+外部团队同款路径（兄弟包或独立 clone 均可）：[ABI v6 插件指南](https://github.com/UniStackBot/UniStackBot/blob/unistackbot_22.04/docs/guides/writing_control_algorithm_plugin.md)。
 
 ## 维护纪律
 
 - 实现契约在 SDK 头里，本包**永不反向定义**契约词汇（IkResult/Redundancy 已迁 SDK，2026-11-02）
 - g++ 直编脚本的路径解析基 = 包根与 SDK 兄弟包相对路径——**两包拆分时曾整批断掉**（2026-11-02 修复），动目录结构须同改脚本
 - 求解器实例线程私有；RT-capable 与否必须在类注释自声明
-
-产品专属插件见 mos_compat（原单仓保留）。

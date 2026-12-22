@@ -2,7 +2,7 @@
 
 本包提供运动学 SDK 和可选 FK 库，依赖并导出 unistackbot_contract。FK 默认开启，需要 KDL、Eigen 和 URDF。配置 `-DUNISTACKBOT_ALGORITHM_BUILD_FK=OFF` 可只安装运动学接口头。
 
-仅开发 ControlAlgorithm 时，直接使用 [ABI v5 契约](https://github.com/UniStackBot/unistackbot_common/blob/unistackbot_22.04/unistackbot_contract/include/unistackbot_algorithm/control/algorithm.hpp) 和[仓外模板](https://github.com/UniStackBot/UniStackBot/blob/unistackbot_22.04/templates/external_algorithm_plugin/README.md)。通用运动学参考实现位于 [unistackbot_algorithm_solvers](../unistackbot_algorithm_solvers/README.md)。
+仅开发 ControlAlgorithm 时，直接使用 [ABI v6 契约](https://github.com/UniStackBot/unistackbot_common/blob/unistackbot_22.04/unistackbot_contract/include/unistackbot_algorithm/control/algorithm.hpp) 和[仓外模板](https://github.com/UniStackBot/UniStackBot/blob/unistackbot_22.04/templates/external_algorithm_plugin/README.md)。通用运动学参考实现位于 [unistackbot_algorithm_solvers](../unistackbot_algorithm_solvers/README.md)。
 
 ## 内容
 

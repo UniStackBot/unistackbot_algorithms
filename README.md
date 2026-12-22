@@ -1,6 +1,6 @@
 # unistackbot_algorithms
 
-[UniStackBot](https://github.com/UniStackBot/UniStackBot) 以机器人模型和统一控制契约为基础，以纯 C++ 实时控制为核心。本仓负责可选运动学库和参考求解器。详见 [v0.0.1 变更记录](CHANGELOG.md)。
+[UniStackBot](https://github.com/UniStackBot/UniStackBot) 以机器人模型和统一控制契约为基础，以纯 C++ 实时控制为核心。本仓负责可选运动学库和参考求解器。详见 [发布记录](CHANGELOG.md)。
 
 **UniStackBot 生态的官方通用运动学库与参考求解器仓库**：集中提供与控制框架主仓解耦的运动学正逆解（FK / 数值 IK / TRAC-IK / IKFast 解析解）、移动底盘运动学（含多舵轮解算）与双臂全身阻尼最小二乘（DLS）参考实现。
 
@@ -11,7 +11,7 @@
 
 ```mermaid
 flowchart LR
-  COMMON["unistackbot_common<br/>(零ROS基础组件 + ABI v5契约)"]
+  COMMON["unistackbot_common<br/>(零ROS基础组件 + ABI v6契约)"]
   ALG["unistackbot_algorithms (本仓)<br/>FK · TRAC-IK · IKFast · BaseKinematics · DualArm DLS"]
   TEAM["各业务团队独立算法仓<br/>(手臂 / 底盘 / 灵巧手 / 人形WBC)"]
 
@@ -61,7 +61,7 @@ bash src/unistackbot_algorithms/unistackbot_algorithm_solvers/analytic_piper/tes
 
 ## 三、多团队如何编写自己的独立算法插件仓？
 
-实际工程协作中，手臂组、底盘组、末端/灵巧手组、人形 WBC / RL 组建议**按控制域各自建独立仓库**，直接实现 `unistackbot_contract` 的 ABI v5 `ControlAlgorithm` 5 方法契约，并通过 `qualify_algorithm_plugin --check-rt-safe` 三关准入，无需把业务代码合入本仓或主框架仓：
+实际工程协作中，手臂组、底盘组、末端/灵巧手组、人形 WBC / RL 组建议**按控制域各自建独立仓库**，直接实现 `unistackbot_contract` 的 ABI v6 `ControlAlgorithm` 5 方法契约，并通过 `qualify_algorithm_plugin --check-rt-safe` 三关准入，无需把业务代码合入本仓或主框架仓：
 
 - 标准 3 层算法仓模板：[templates/external_algorithm_plugin](https://github.com/UniStackBot/UniStackBot/tree/unistackbot_22.04/templates/external_algorithm_plugin)
 - 算法插件编写指南：[writing_control_algorithm_plugin.md](https://github.com/UniStackBot/UniStackBot/blob/unistackbot_22.04/docs/guides/writing_control_algorithm_plugin.md)
@@ -97,7 +97,7 @@ unistackbot_algorithms/
 
 | 仓库 | 定位 |
 |---|---|
-| [unistackbot_common](https://github.com/UniStackBot/unistackbot_common) | 零 ROS 实时基础组件与 ABI v5 控制算法契约 |
+| [unistackbot_common](https://github.com/UniStackBot/unistackbot_common) | 零 ROS 实时基础组件与 ABI v6 控制算法契约 |
 | [unistackbot_interfaces](https://github.com/UniStackBot/unistackbot_interfaces) | ROS 2 消息与服务定义 |
 | [unistackbot_hardware](https://github.com/UniStackBot/unistackbot_hardware) | 零 ROS 硬件总线、电机协议与安全状态机 |
 | [unistackbot_robots](https://github.com/UniStackBot/unistackbot_robots) | 开源多形态机器人 URDF / MuJoCo 模型资产 |
