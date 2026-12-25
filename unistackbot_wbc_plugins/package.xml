@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>unistackbot_wbc_plugins</name>
+  <version>0.1.0</version>
+  <description>Morphology-blind Pinocchio Hierarchical QP whole-body control and ABI v6 plugin.</description>
+  <maintainer email="maintainers@unistackbot.org">UniStackBot Maintainers</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>cmake</buildtool_depend>
+  <depend>unistackbot_common</depend>
+  <depend>unistackbot_contract</depend>
+  <depend>eigen</depend>
+  <depend>yaml-cpp</depend>
+  <depend>pinocchio</depend>
+  <export><build_type>cmake</build_type></export>
+</package>

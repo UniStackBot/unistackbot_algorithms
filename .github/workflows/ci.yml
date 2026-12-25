@@ -19,7 +19,7 @@ jobs:
       - name: Install dependencies
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git build-essential python3-colcon-common-extensions ros-humble-ament-lint-auto ros-humble-ament-lint-common libnlopt-cxx-dev libeigen3-dev libyaml-cpp-dev liborocos-kdl-dev ros-humble-kdl-parser ros-humble-urdf ros-humble-xacro
+          apt-get install -y --no-install-recommends git build-essential python3-colcon-common-extensions ros-humble-ament-lint-auto ros-humble-ament-lint-common libnlopt-cxx-dev libeigen3-dev libyaml-cpp-dev liborocos-kdl-dev ros-humble-kdl-parser ros-humble-urdf ros-humble-xacro ros-humble-pinocchio
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -43,8 +43,9 @@ jobs:
       - name: Build solvers and run offline IK checks
         run: |
           source /opt/ros/humble/setup.bash
-          colcon build --packages-up-to unistackbot_algorithm_solvers unistackbot_description unistackbot_chassis_plugins
+          colcon build --packages-up-to unistackbot_algorithm_solvers unistackbot_description unistackbot_chassis_plugins unistackbot_wbc_plugins
           ctest --test-dir build/unistackbot_chassis_plugins --output-on-failure
+          ctest --test-dir build/unistackbot_wbc_plugins --output-on-failure
           source install/setup.bash
           cd src/unistackbot_algorithms/unistackbot_algorithm_solvers
           bash analytic_piper/test/run_wrist_check_test.sh

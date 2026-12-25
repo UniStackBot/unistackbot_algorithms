@@ -1,0 +1,243 @@
+schema: unistackbot.algorithm_profile/1
+algorithm: unistackbot_wbc_plugins/wbc_arm
+needs_model: true
+limits_injection: none
+params:
+  default_max_velocity: 2.0
+  default_max_acceleration: 6.0
+  default_max_jerk: 30.0
+  joints:
+    left_arm_joint1:
+      min_position: -4.35
+      max_position: 1.22
+      max_velocity: 2.5
+      max_acceleration: 8.0
+      max_jerk: 40.0
+      home_position: 0.0
+      posture_weight: 1.0
+    left_arm_joint2:
+      min_position: -0.10
+      max_position: 3.05
+      max_velocity: 2.5
+      max_acceleration: 8.0
+      max_jerk: 40.0
+      home_position: 0.25
+      posture_weight: 1.0
+    left_arm_joint3:
+      min_position: -2.28
+      max_position: 2.28
+      max_velocity: 2.5
+      max_acceleration: 8.0
+      max_jerk: 40.0
+      home_position: 0.0
+      posture_weight: 1.0
+    left_arm_joint4:
+      min_position: -2.02
+      max_position: 0.28
+      max_velocity: 2.5
+      max_acceleration: 8.0
+      max_jerk: 40.0
+      home_position: -0.60
+      posture_weight: 1.0
+    left_arm_joint5:
+      min_position: -2.28
+      max_position: 2.28
+      max_velocity: 3.0
+      max_acceleration: 10.0
+      max_jerk: 50.0
+      home_position: 0.0
+      posture_weight: 1.0
+    left_arm_joint6:
+      min_position: -0.98
+      max_position: 0.98
+      max_velocity: 3.0
+      max_acceleration: 10.0
+      max_jerk: 50.0
+      home_position: 0.0
+      posture_weight: 1.0
+    left_arm_joint7:
+      min_position: -1.50
+      max_position: 1.50
+      max_velocity: 3.0
+      max_acceleration: 10.0
+      max_jerk: 50.0
+      home_position: 0.0
+      posture_weight: 1.0
+    right_arm_joint1:
+      min_position: -4.35
+      max_position: 1.22
+      max_velocity: 2.5
+      max_acceleration: 8.0
+      max_jerk: 40.0
+      home_position: 0.0
+      posture_weight: 1.0
+    right_arm_joint2:
+      min_position: -3.05
+      max_position: 0.10
+      max_velocity: 2.5
+      max_acceleration: 8.0
+      max_jerk: 40.0
+      home_position: -0.25
+      posture_weight: 1.0
+    right_arm_joint3:
+      min_position: -2.28
+      max_position: 2.28
+      max_velocity: 2.5
+      max_acceleration: 8.0
+      max_jerk: 40.0
+      home_position: 0.0
+      posture_weight: 1.0
+    right_arm_joint4:
+      min_position: -2.02
+      max_position: 0.28
+      max_velocity: 2.5
+      max_acceleration: 8.0
+      max_jerk: 40.0
+      home_position: -0.60
+      posture_weight: 1.0
+    right_arm_joint5:
+      min_position: -2.28
+      max_position: 2.28
+      max_velocity: 3.0
+      max_acceleration: 10.0
+      max_jerk: 50.0
+      home_position: 0.0
+      posture_weight: 1.0
+    right_arm_joint6:
+      min_position: -0.98
+      max_position: 0.98
+      max_velocity: 3.0
+      max_acceleration: 10.0
+      max_jerk: 50.0
+      home_position: 0.0
+      posture_weight: 1.0
+    right_arm_joint7:
+      min_position: -1.50
+      max_position: 1.50
+      max_velocity: 3.0
+      max_acceleration: 10.0
+      max_jerk: 50.0
+      home_position: 0.0
+      posture_weight: 1.0
+    torso_joint1:
+      min_position: -1.20
+      max_position: 1.75
+      max_velocity: 1.2
+      max_acceleration: 3.5
+      max_jerk: 18.0
+      home_position: 0.0
+      posture_weight: 3.0
+    torso_joint2:
+      min_position: -2.60
+      max_position: 2.60
+      max_velocity: 1.2
+      max_acceleration: 3.5
+      max_jerk: 18.0
+      home_position: 0.0
+      posture_weight: 3.0
+    torso_joint3:
+      min_position: -1.65
+      max_position: 1.48
+      max_velocity: 1.2
+      max_acceleration: 3.5
+      max_jerk: 18.0
+      home_position: 0.0
+      posture_weight: 3.0
+    torso_joint4:
+      min_position: -2.95
+      max_position: 2.95
+      max_velocity: 1.2
+      max_acceleration: 3.5
+      max_jerk: 18.0
+      home_position: 0.0
+      posture_weight: 2.0
+  end_effectors:
+    - frame: left_arm_link7
+      position_kp: 12.0
+      orientation_kp: 8.0
+      position_weight: 100.0
+      orientation_weight: 20.0
+      max_linear_error_m: 0.15
+      max_angular_error_rad: 0.5
+      max_linear_velocity_m_s: 0.5
+      max_linear_acceleration_m_s2: 2.0
+      max_linear_jerk_m_s3: 10.0
+      max_angular_velocity_rad_s: 1.5
+      max_angular_acceleration_rad_s2: 6.0
+      max_angular_jerk_rad_s3: 30.0
+    - frame: right_arm_link7
+      position_kp: 12.0
+      orientation_kp: 8.0
+      position_weight: 100.0
+      orientation_weight: 20.0
+      max_linear_error_m: 0.15
+      max_angular_error_rad: 0.5
+      max_linear_velocity_m_s: 0.5
+      max_linear_acceleration_m_s2: 2.0
+      max_linear_jerk_m_s3: 10.0
+      max_angular_velocity_rad_s: 1.5
+      max_angular_acceleration_rad_s2: 6.0
+      max_angular_jerk_rad_s3: 30.0
+  solver:
+    use_hqp: true
+    gravity_feedforward: false
+    hqp_equality_slack: 1.0e-4
+    soft_limit_margin_rad: 0.02
+    velocity_damping_min: 1.0e-3
+    velocity_damping_max: 0.4
+    singularity_sigma_low: 0.02
+    singularity_sigma_high: 0.10
+    orientation_damping_gain: 0.25
+    velocity_smoothing_weight: 0.05
+    posture_kp: 1.5
+    posture_weight: 0.2
+    max_posture_velocity: 0.8
+    joint_reach_tolerance: 5.0e-3
+    cartesian_position_tolerance_m: 8.0e-3
+    cartesian_orientation_tolerance_rad: 3.0e-2
+    brake_velocity_threshold: 2.0e-2
+  collision:
+    enabled: true
+    safety_distance_m: 0.02
+    influence_distance_m: 0.10
+    hard_stop_distance_m: 0.003
+    barrier_gain: 8.0
+    repulsion_weight: 4.0
+    max_repulsion_velocity: 0.4
+    spheres:
+      - name: left_elbow
+        frame: left_arm_link4
+        group: left_arm
+        offset: [0.0, 0.0, 0.0]
+        radius_m: 0.055
+      - name: left_wrist
+        frame: left_arm_link7
+        group: left_arm
+        offset: [0.0, 0.0, 0.0]
+        radius_m: 0.05
+      - name: right_elbow
+        frame: right_arm_link4
+        group: right_arm
+        offset: [0.0, 0.0, 0.0]
+        radius_m: 0.055
+      - name: right_wrist
+        frame: right_arm_link7
+        group: right_arm
+        offset: [0.0, 0.0, 0.0]
+        radius_m: 0.05
+      - name: torso_upper
+        frame: torso_link4
+        group: torso
+        offset: [0.0, 0.0, 0.15]
+        radius_m: 0.11
+      - name: base_chassis
+        frame: base_link
+        group: base
+        offset: [0.0, 0.0, 0.15]
+        radius_m: 0.20
+    checked_pairs:
+      - [left_arm, right_arm]
+      - [left_arm, torso]
+      - [right_arm, torso]
+      - [left_arm, base]
+      - [right_arm, base]
