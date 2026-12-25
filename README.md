@@ -22,12 +22,13 @@ flowchart LR
 
 ---
 
-## 一、仓库包含的两个包与核心模块
+## 一、包与核心模块
 
 | 目录 / 包名 | 职责 | 核心模块 |
 |---|---|---|
 | [unistackbot_algorithm/](unistackbot_algorithm/README.md) | 通用运动学接口与基础数学库 | `urdf_fk/`（基于 URDF/KDL 的正运动学与雅可比）、`ik_solver/`（抽象求解器接口与冗余偏好）、`ik_result/`（统一求解返回码与健康评级）、`base_kinematics/`（移动底盘接口）、`chassis/`（底盘求解接口）、`whole_body/`（全身求解接口） |
 | [unistackbot_algorithm_solvers/](unistackbot_algorithm_solvers/README.md) | 求解器插件与具体数值/解析实现 | `trac_ik_solver/`（内嵌 TRAC-IK + NLopt 数值逆解）、`analytic_piper/`（Piper 6 轴球腕 IKFast 解析解）、`base_kinematics/`（通用与 N-舵轮运动学解算）、`whole_body/dualarm_dls.hpp`（双臂 DLS 全身求解参考）、`ik_plugins/`（pluginlib 求解器插件导出） |
+| [unistackbot_chassis_plugins/](unistackbot_chassis_plugins/README.md) | 纯 CMake 的通用舵轮底盘控制 | N 舵轮正逆解、限速与制动状态机、ABI v6 BodyTwist 插件 |
 
 ---
 
@@ -55,7 +56,7 @@ bash src/unistackbot_algorithms/unistackbot_algorithm_solvers/analytic_piper/tes
 
 > 提示：
 > - 若采用非标准多仓目录布局，可通过环境变量 `UNISTACKBOT_COMMON_DIR=/path/to/unistackbot_common` 指定公共仓路径；
-> - 若在完整 6 仓工作区中只想编译精简核心 5 仓、跳过本仓，请在 `colcon build` 时传入 `--packages-ignore unistackbot_algorithm unistackbot_algorithm_solvers`。
+> - 若在完整 6 仓工作区中只想编译精简核心 5 仓、跳过本仓，请在 `colcon build` 时传入 `--packages-ignore unistackbot_algorithm unistackbot_algorithm_solvers unistackbot_chassis_plugins`。
 
 ---
 

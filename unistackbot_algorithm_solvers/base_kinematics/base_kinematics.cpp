@@ -12,7 +12,7 @@ namespace
  * diff 差速实现 2026-11-02 随 StationPro 分支产品化出清——A3 示范件, 零真实机型消费者
  * (E2E 走 diffbot 测试夹具; 住 dev/main 基座仓)。
  * 本分支底盘唯一活实现 = n_steer (P20 四舵轮, 三/四舵轮同码);
- * mos 4WS 机制重述 (ODE M3) 落地时在 ensureBuiltinKinematics 挂注册。
+ * 四舵轮运动学接口实现 (ODE M3) 落地时在 ensureBuiltinKinematics 挂注册。
  */
 
 // 注册表 (A 主轴组合根式: 懒初始化 + 公共注册函数; 加内置实现 = ensureBuiltin 加一行;

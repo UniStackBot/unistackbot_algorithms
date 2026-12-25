@@ -19,7 +19,7 @@ namespace unistackbot_algorithm
  *   在本路径**旁路**——插件自带速度规划, 两套规划器会打架 (2026-11-03 裁决 A)。
  *
  * 调用域 = **RT 控制环** (与 BaseKinematics 同域, WB 的 worker 域不同): 实现须
- * RT 合规——cycle/estimateTwist 零分配零锁 (mos 参考实现唯一注记: 反馈滤波通道
+ * RT 合规——cycle/estimateTwist 零分配零锁 (关于反馈路径的历史注记: 反馈滤波通道
  * 有同线程无竞争 mutex, ~20ns 无系统调用, 可接受)。
  *
  * 契约条款:

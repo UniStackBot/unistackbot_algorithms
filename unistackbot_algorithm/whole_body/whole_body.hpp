@@ -11,8 +11,8 @@ namespace unistackbot_algorithm
 {
 
 /*
- * 全身/上身多任务解算缝契约 (2026-10-29 三律通过; v0.1 草案 —— 待与 mos 维护者 co-sign 定稿,
- * 定稿前本签名不消费不落地; mos/docs ODE §3.2/附录 B-C/E 对账记录)。
+ * 全身/上身多任务解算缝契约 (2026-10-29 三律通过; v0.1 草案 —— 待领域维护者评审定稿,
+ * 定稿前本签名不消费不落地; 历史架构设计 §3.2/附录 B-C/E 对账记录)。
  * 修订: v0.3 (2026-10-30 用户批) —— urdf_path → urdf (XML 文本; ros2_control 全生态
  * 字符串形态背书: robot_description 参数/component_parser/话题皆字符串, 路径是异类)
  * + 三条约定成文 (control_joints 声明序 = 一切数组序 / 空 vendor 语义 / 限位数据源纪律);
@@ -22,14 +22,14 @@ namespace unistackbot_algorithm
  * v0.1 (2026-10-29 用户批) —— solve 返回 bool → WholeBodyResult 枚举
  * (参考实现示例暴露的缺口①收口); TaskState 值名对齐仓内枚举 CAPS 先例 (IkResult/SolveMode)。
  *
- * 来源 = mos arm_controller WbcSolver 实物形状提取: 双臂耦合解算 (HQP) 数学完整保留;
+ * 来源 = 早期机械臂全身解算器 实物形状提取: 双臂耦合解算 (HQP) 数学完整保留;
  * 它的线程/组装胶水 (异步 set/get + 内部 mutex + 头通道) 由壳的等价机制替代——契约只收数学。
  *
  * 解算域: **worker** —— 壳起线程按自有节拍调 solve(), 输入输出经无锁最新值通道交接
  * (机制归壳), 求解器不知道任何通道/线程/锁的存在 (硬规则③ 解算域是壳的属性;
  * 消息驱动是 CM 的形状, 不适合全身连续伺服 —— 两者是并列解算域, 非上下级)。
  *
- * 拓扑裁决定案 (律 2): 头不进本契约 —— 实码证实头在 mos 本就是独立通道 (head_otg_
+ * 拓扑裁决定案 (律 2): 头不进本契约 —— 早期实现已将头部定义为独立通道 (head_otg_
  * 速度整形 + has_head_joints_ 可选, 不进 QP), 归宿 = JS 域 js_head 编组 (零新接口);
  * 双臂拓扑同样不进签名 —— goals 是集合, 单臂=1 双臂=2, 同一实现零改动装载
  * (契约三铁律: 拓扑假设不进契约)。
@@ -40,10 +40,10 @@ namespace unistackbot_algorithm
  * 2. **同步纯函数姿态** —— 零线程/零锁/零 ROS; 实例线程私有 (数学暂存跨线程互踩,
  *    IkSolver 契约 4 同款); RT 环禁入 (worker 域专用, 实现须自声明)。
  * 3. **init 指纹选拒不代选** —— control_joints/end_frames 与 URDF/厂商配置不符 =
- *    false + why 拒启 (无默认纪律; mos 的 nv/2 对半假设与 14 轴名 ABI 在此手术为显式配置)。
+ *    false + why 拒启 (无默认纪律; 旧实现的 nv/2 对半假设与 14 轴名 ABI 在此手术为显式配置)。
  * 4. **诚实拒绝进 TaskDiag** —— kUnreachable/kLimitConflict 是验收面不是异常
- *    (吸收 mos isCartesianTargetReachable; IkResult 语义同款)。
- * 5. **gravity 结果内带** —— mos ControlResult 形状原样保留 (前馈通道)。
+ *    (保留原有笛卡尔可达性判定; IkResult 语义同款)。
+ * 5. **gravity 结果内带** —— 保留前馈解算结果结构 (前馈通道)。
  *
  * 实现接入 = ik_plugins 同款机制 (PLUGINLIB_EXPORT_CLASS + plugin.xml + cmake export,
  * 命名按能力家族如 upper_body_hqp, 不按机型)。对外插件缝纪律: 本接口是跨仓库二进制
